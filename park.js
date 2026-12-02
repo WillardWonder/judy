@@ -7,6 +7,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   let nextHost = null;
+  const rcLaunched = new Set(); // rodeo contests this device already played
+  const ranSeeds = new Set(); // races this device already ran (survives leaving and re-entering the park)
   window.PonyPark = { start(h) { nextHost = h; K.startGame('park') } };
   K.registerGame('park', () => {
     if (O.mode === 'off') { K.closeGame(); return K.goalMessage("Online play isn't set up yet. Ask a grown-up!") }
@@ -17,17 +19,22 @@
   const EMOTES = ['❤️', '😄', '👋', '⭐', '🐴', '🎉'];
   const PHRASES = ['Hi!', 'Follow me!', "Let's race!", 'Wait for me!', 'Over here!', 'Yay!', 'Good job!', 'Bye bye!'];
   const MISSIONS = {
-    apples: { icon: '🍎', title: 'Apple Picking', say: 'Pick 12 apples together!', need: 12, stars: 8 },
-    ducks: { icon: '🐥', title: 'Lost Ducklings', say: 'Find the 6 lost ducklings and take them to Mama Duck!', need: 6, stars: 10 },
-    stars: { icon: '🌟', title: 'Star Shower', say: 'Catch 15 falling stars before time runs out!', need: 15, stars: 10 },
-    gates: { icon: '🌈', title: 'Rainbow Gates', say: 'Ride through the rainbow gates in order!', need: 6, stars: 8 },
+    apples: { type: 'apples', icon: '🍎', title: 'Apple Picking', say: 'Pick 12 apples together!', need: 12, stars: 8 },
+    ducks: { type: 'ducks', icon: '🐥', title: 'Lost Ducklings', say: 'Find the 6 lost ducklings and take them to Mama Duck!', need: 6, stars: 10 },
+    stars: { type: 'stars', icon: '🌟', title: 'Star Shower', say: 'Catch 15 falling stars before time runs out!', need: 15, count: 24, time: 62000, stars: 10 },
+    gates: { type: 'gates', icon: '🌈', title: 'Rainbow Gates', say: 'Ride through the rainbow gates in order!', need: 6, stars: 8 },
+    chests: { type: 'chests', icon: '🎁', title: 'Treasure Hunt', say: 'Find 5 treasure chests! The big ones need two ponies to open!', need: 5, stars: 10 },
+    applegrab: { type: 'apples', vs: true, icon: '🍎', title: 'Apple Grab', say: 'Contest! Who can pick the most apples? Go!', need: 20, count: 20, time: 60000, stars: 10 },
+    starcatch: { type: 'stars', vs: true, icon: '⭐', title: 'Star Catch', say: 'Contest! Who can catch the most falling stars?', count: 26, time: 62000, stars: 10 },
+    gatedash: { type: 'gates', vs: true, icon: '🌈', title: 'Rainbow Dash', say: 'Contest! Race through all 6 rainbow gates. First one wins!', need: 6, time: 150000, stars: 10 },
   };
+
 
   // ======================================================================= the park
   function run(host) {
     const N = O.net, me = O.me, base = `park/${host}`, isHost = host === me.uid;
     const W = 2600, H = 1900, BOARD = { x: 1150, y: 800 }, MAMA = { x: 600, y: 840 }, GATE = { x: 1700, y: 1330 }, FOUNT = { x: 1320, y: 860 };
-    const TRACK = [1480, 1260, 2470, 1790];
+    const TRACK = [1480, 1260, 2470, 1790], RODEO = { x: 880, y: 1230 };
     const hostName = host === me.uid ? me.name : ((O.friends.get(host) || {}).name || 'Friend');
     K.activityTitle.textContent = host === me.uid ? 'My Pony Park' : `${hostName}'s Park`;
     A.setScene('ride');
@@ -48,7 +55,8 @@
         o.push({ type: 'rail', rect: [TRACK[0], TRACK[1], TRACK[0] + 12, GATE.y - 70], mini: '#ffffff', draw: drawWhiteRail });
         o.push({ type: 'rail', rect: [TRACK[0], GATE.y + 70, TRACK[0] + 12, TRACK[3]], mini: '#ffffff', draw: drawWhiteRail });
         o.push({ type: 'gatesign', x: GATE.x - 130, y: GATE.y - 90, r: 14, sp: 30, draw: drawRaceSign });
-        const av = [{ x: 1300, y: 1000, r: 300 }, BOARD, MAMA, { x: 1960, y: 1520, r: 560 }, { x: 2100, y: 470, r: 360 }];
+        o.push({ type: 'rodeosign', x: RODEO.x, y: RODEO.y - 60, r: 16, sp: 40, draw: drawRodeoSign });
+        const av = [{ x: 1300, y: 1000, r: 300 }, BOARD, MAMA, { x: RODEO.x, y: RODEO.y, r: 200 }, { x: 1960, y: 1520, r: 560 }, { x: 2100, y: 470, r: 360 }];
         api.scatter('tree', 12, 22, 54, [90, 2510, 170, 1850], av); api.scatter('bush', 12, 24, 36, [90, 2510, 170, 1850], av); api.scatter('rock', 5, 26, 38, [90, 2510, 170, 1850], av);
       },
       paintGround(b) {
@@ -70,7 +78,7 @@
         return false;
       },
       update, drawOver, drawUnder,
-      miniExtra(mx, s) { players.forEach(p => { mx.fillStyle = '#4c9be8'; mx.strokeStyle = '#fff'; mx.lineWidth = 3 / s; mx.beginPath(); mx.arc(p.x, p.y, 32, 0, 7); mx.fill(); mx.stroke() }); mx.fillStyle = '#ffcf3f'; mx.beginPath(); mx.arc(BOARD.x, BOARD.y, 30, 0, 7); mx.fill() },
+      miniExtra(mx, s) { players.forEach(p => { mx.fillStyle = '#4c9be8'; mx.strokeStyle = '#fff'; mx.lineWidth = 3 / s; mx.beginPath(); mx.arc(p.x, p.y, 32, 0, 7); mx.fill(); mx.stroke() }); mx.fillStyle = '#ffcf3f'; mx.beginPath(); mx.arc(BOARD.x, BOARD.y, 30, 0, 7); mx.fill(); mx.fillStyle = '#d0503a'; mx.beginPath(); mx.arc(RODEO.x, RODEO.y, 30, 0, 7); mx.fill() },
     });
     w.ents.push({ x: MAMA.x, y: MAMA.y, draw: (cx, api) => { drawCritter(cx, '🦆', MAMA.x, MAMA.y, 70, false, api.time, { water: false }); if (M && M.k === 'ducks' && !M.done) { const n = items().filter(i => i.by && !i.home).length; if (n) hudText(cx, 'Bring them here!', MAMA.x, MAMA.y - 100, 22, '#fff') } } });
 
@@ -165,120 +173,215 @@
     function toastLog(html) { const l = $h('#pkLog'), d = document.createElement('div'); d.innerHTML = html; l.appendChild(d); while (l.children.length > 4) l.firstChild.remove(); setTimeout(() => d.classList.add('fade'), 9000); setTimeout(() => d.remove(), 10000) }
     if (isHost) N.get(`${base}/chat`).then(c => { const ks = Object.keys(c || {}).sort(); if (ks.length > 40) { const up = {}; ks.slice(0, ks.length - 30).forEach(k => up[k] = null); N.update(`${base}/chat`, up) } }).catch(() => { });
 
-    // ---------- missions ----------
+    // ---------- missions: co-op ("Together") and contests ----------
     const items = () => M && M.items ? Object.entries(M.items).map(([k, v]) => Object.assign({ k }, v)) : [];
+    const Dm = () => M && MISSIONS[M.k];
+    const T = () => (Dm() || {}).type;
+    const live = () => M && !M.done && !M.fail && N.now() - (M.t0 || 0) < 20 * 60000;
+    const nameOf = u => u === me.uid ? me.name : (players.get(u) || {}).n || (O.friends.get(u) || {}).name || 'Friend';
+    const myGate = () => M && M.vs ? ((M.gp || {})[me.uid] || 0) : (M && M.g) || 0;
+    function scores() { // contest scores: uid -> number
+      const s = {}; [me.uid, ...players.keys()].forEach(u => s[u] = 0);
+      if (T() === 'gates') Object.entries(M.gp || {}).forEach(([u, v]) => s[u] = v);
+      else items().forEach(i => { if (i.by) s[i.by] = (s[i.by] || 0) + 1 });
+      return s;
+    }
+    function ranking() { const s = scores(), w0 = M.winner; return Object.entries(s).sort((a, b) => (b[0] === w0) - (a[0] === w0) || b[1] - a[1]) }
     offs.push(N.on(`${base}/m`, v => {
       const prev = M; M = v;
-      if (M && (!prev || prev.id !== M.id) && !M.done && !M.fail) { const D = MISSIONS[M.k]; if (D) { A.fanfare(); w.showBanner(`${D.icon} ${D.title}!`, 2400); Voice.say((M.by && M.by !== me.name ? M.by + ' started a mission! ' : '') + D.say, { queue: true }) } }
+      if (M && (!prev || prev.id !== M.id) && live()) { const D = Dm(); if (D) { A.fanfare(); w.showBanner(`${D.icon} ${D.title}!`, 2400); Voice.say((M.by && M.by !== me.name ? M.by + ' started ' + (D.vs ? 'a contest! ' : 'a mission! ') : '') + D.say, { queue: true }) } }
       if (M && M.done && !rewarded.has(M.id) && N.now() - (M.t0 || 0) < 15 * 60000) reward(M);
       if (M && M.fail && prev && !prev.fail) { Voice.say('Oh no, time is up! Try again at the mission board.'); w.showBanner('⏰ Try again!', 2400) }
       renderMission();
     }));
     function reward(m) {
       rewarded.add(m.id); K.save.parkDone = [...rewarded].slice(-30);
-      const D = MISSIONS[m.k] || { stars: 6, title: 'Mission' }; const g = K.earn(D.stars); K.persist();
-      A.sfx('cheer'); A.fanfare(); w.burst(w.P.x, w.P.y - 80, 40, ['#ffd24e', '#ff9fc8', '#8fd4ff', '#b5f28f']);
-      w.showBanner(`🎉 ${D.title} done! ${g ? `+${g} ★` : ''}`, 3200);
-      Voice.say(`You did it together! ${g ? 'You got ' + g + ' stars!' : 'Your star jar is full today.'}`, { queue: true });
+      const D = MISSIONS[m.k] || { stars: 6, title: 'Mission' };
+      if (!D.vs) {
+        const g = K.earn(D.stars); K.persist();
+        A.sfx('cheer'); A.fanfare(); w.burst(w.P.x, w.P.y - 80, 40, ['#ffd24e', '#ff9fc8', '#8fd4ff', '#b5f28f']);
+        w.showBanner(`🎉 ${D.title} done! ${g ? `+${g} ★` : ''}`, 3200);
+        return Voice.say(`You did it together! ${g ? 'You got ' + g + ' stars!' : 'Your star jar is full today.'}`, { queue: true });
+      }
+      const rk = ranking(), top = rk[0], mine = rk.findIndex(([u]) => u === me.uid), win = top && (top[1] > 0 || top[0] === m.winner) && mine === 0;
+      const tie = rk.length > 1 && rk[0][1] === rk[1][1] && !m.winner && mine <= 1 && rk[mine][1] === rk[0][1];
+      const g = K.earn(win || tie ? D.stars : 6); K.persist();
+      if (win || tie) { A.sfx('cheer'); A.fanfare(); w.burst(w.P.x, w.P.y - 80, 40, ['#ffd24e', '#fff3a6', '#ff9fc8']) } else A.sfx('cheer');
+      const board = document.createElement('div'); board.className = 'pk-results';
+      board.innerHTML = `<h3>${D.icon} ${D.title}</h3>${rk.map(([u, n], i) => `<div class="${u === me.uid ? 'me' : ''}"><span>${['🥇', '🥈', '🥉', '🎀', '🎀', '🎀'][i]}</span><b>${esc(nameOf(u))}</b><i>${D.type === 'gates' ? n + ' / ' + D.need : n}</i></div>`).join('')}<p>${g ? '+' + g + ' ★' : 'Star jar full today ✓'}</p>`;
+      hud.appendChild(board); setTimeout(() => board.remove(), 7000);
+      const wn = nameOf(rk[0][0]);
+      Voice.say(tie ? `It's a tie! Great job! ${g ? 'You got ' + g + ' stars!' : ''}` : win ? `You won the contest! ${g ? 'You got ' + g + ' stars!' : ''}` : `${wn} won! Good try! ${g ? 'You got ' + g + ' stars!' : ''}`, { queue: true });
     }
     function renderMission() {
       const el = $h('#pkMission'); if (!el) return;
-      if (!M || M.done || M.fail || N.now() - (M.t0 || 0) > 20 * 60000) { el.innerHTML = '<span class="pk-mi">📋</span><span>Ride to the board for a mission!</span>'; return }
-      const D = MISSIONS[M.k], it = items();
-      let prog = '';
-      if (M.k === 'gates') prog = Array.from({ length: D.need }, (_, i) => `<i class="${i < (M.g || 0) ? 'got' : ''}">🌈</i>`).join('');
-      else if (M.k === 'ducks') prog = it.map(i => `<i class="${i.home ? 'got' : i.by ? 'half' : ''}">🐥</i>`).join('');
-      else { const got = it.filter(i => i.by).length; prog = `<b>${got} / ${D.need}</b>`; if (M.k === 'stars') prog += ` <b class="pk-time" id="pkTime"></b>` }
-      el.innerHTML = `<span class="pk-mi">${D.icon}</span><span class="pk-prog">${prog}</span>`;
+      if (!live()) { el.innerHTML = '<span class="pk-mi">📋</span><span>Ride to the board for a mission or contest!</span>'; return }
+      const D = Dm(), it = items(); let prog = '';
+      if (D.vs) prog = ranking().map(([u, n]) => `<span class="pk-chip ${u === me.uid ? 'me' : ''}">${esc(nameOf(u))} <b>${n}</b></span>`).join('');
+      else if (D.type === 'gates') prog = Array.from({ length: D.need }, (_, i) => `<i class="${i < (M.g || 0) ? 'got' : ''}">🌈</i>`).join('');
+      else if (D.type === 'ducks') prog = it.map(i => `<i class="${i.home ? 'got' : i.by ? 'half' : ''}">🐥</i>`).join('');
+      else if (D.type === 'chests') prog = it.map(i => `<i class="${i.open ? 'got' : ''}">🎁</i>`).join('');
+      else prog = `<b>${it.filter(i => i.by).length} / ${D.need}</b>`;
+      if (M.end) prog += ` <b class="pk-time" id="pkTime"></b>`;
+      el.innerHTML = `<span class="pk-mi">${D.icon}</span><span class="pk-prog">${D.vs ? '<small class="pk-vs">🏆</small>' : ''}${prog}</span>`;
     }
     function startMission(k) {
       const D = MISSIONS[k], seed = Math.floor(Math.random() * 1e9), r = mulberry(seed);
-      const m = { id: N.newKey(`${base}/m`) || String(seed), k, t0: N.now() + 1500, by: me.name, need: D.need, items: {}, g: 0 };
-      if (k === 'apples') w.pick(D.need, 70, (x, y) => !w.isWater(x, y), [], [1760, 2480, 230, 860]).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y) });
-      if (k === 'ducks') w.pick(D.need, 260, (x, y) => !w.isWater(x, y) && Math.hypot(x - MAMA.x, y - MAMA.y) > 420).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y) });
-      if (k === 'stars') { const pts = w.pick(24, 90, (x, y) => !w.isWater(x, y) && Math.hypot(x - 1300, y - 950) < 760 && Math.hypot(x - FOUNT.x, y - FOUNT.y) > 130); pts.forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(i * 2300 + r() * 900) }); m.end = 62000 }
-      if (k === 'gates') { const C = [[1300, 1150], [900, 1080], [620, 1320], [900, 1620], [1300, 1500], [1250, 560], [1650, 700], [2000, 960], [1100, 300], [700, 1050]].sort(() => r() - .5).slice(0, 6); C.forEach(([x, y], i) => m.items[i] = { x, y }) }
-      if (Object.keys(m.items).length < Math.min(D.need, 6)) return;
+      const m = { id: N.newKey(`${base}/m`) || String(seed), k, vs: !!D.vs, t0: N.now() + (D.vs ? 3500 : 1500), by: me.name, need: D.need, items: {}, g: 0 };
+      if (D.time) m.end = D.time;
+      const land = (x, y) => !w.isWater(x, y);
+      if (D.type === 'apples') w.pick(D.count || D.need, 64, land, [], [1760, 2480, 230, 860]).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y) });
+      if (D.type === 'ducks') w.pick(D.need, 260, (x, y) => land(x, y) && Math.hypot(x - MAMA.x, y - MAMA.y) > 420).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y) });
+      if (D.type === 'stars') w.pick(D.count, 90, (x, y) => land(x, y) && Math.hypot(x - 1300, y - 950) < 760 && Math.hypot(x - FOUNT.x, y - FOUNT.y) > 130).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(i * (D.time - 12000) / D.count + r() * 900) });
+      if (D.type === 'gates') [[1300, 1150], [900, 1080], [620, 1320], [900, 1620], [1300, 1500], [1250, 560], [1650, 700], [2000, 960], [1100, 300], [700, 1050]].sort(() => r() - .5).slice(0, 6).forEach(([x, y], i) => m.items[i] = { x, y });
+      if (D.type === 'chests') w.pick(D.need, 380, (x, y) => land(x, y) && Math.hypot(x - FOUNT.x, y - FOUNT.y) > 200 && !(x > TRACK[0] - 40 && y > TRACK[1] - 40) && [BOARD, RODEO, GATE, MAMA].every(q => Math.hypot(x - q.x, y - q.y) > 260)).forEach((p, i) => m.items[i] = { x: Math.round(p.x), y: Math.round(p.y), big: i % 2 === 0 ? 1 : 0 });
+      if (Object.keys(m.items).length < Math.min(D.need || 6, 5)) return;
       N.set(`${base}/m`, m).catch(e => console.warn(e));
     }
     function openMissionPicker() {
       if (missionPick) return; A.sfx('pop');
+      const card = ([k, D]) => `<button data-mk="${k}" data-say="${esc(D.title + '. ' + D.say)}" class="${D.vs ? 'vs' : ''}"><span>${D.icon}</span><b>${D.title}</b><small>${D.vs ? 'Winner +' + D.stars + ' ★' : '+' + D.stars + ' ★ each'}</small></button>`;
+      const E = Object.entries(MISSIONS);
       missionPick = document.createElement('div'); missionPick.className = 'pk-pick';
-      missionPick.innerHTML = `<div class="pk-pick-card"><h3>Pick a mission!</h3><div class="pk-pick-grid">${Object.entries(MISSIONS).map(([k, D]) => `<button data-mk="${k}" data-say="${esc(D.title + '. ' + D.say)}"><span>${D.icon}</span><b>${D.title}</b><small>+${D.stars} ★ each</small></button>`).join('')}</div><button class="acct-small alt" id="pkPickX">Not now</button></div>`;
-      K.gameArea.appendChild(missionPick); Voice.say('Pick a mission to do together!');
+      missionPick.innerHTML = `<div class="pk-pick-card"><h3>🤝 Together</h3><div class="pk-pick-grid">${E.filter(([, D]) => !D.vs).map(card).join('')}</div><h3>🏆 Contest</h3><div class="pk-pick-grid">${E.filter(([, D]) => D.vs).map(card).join('')}</div><button class="acct-small alt" id="pkPickX">Not now</button></div>`;
+      K.gameArea.appendChild(missionPick); Voice.say('Pick a mission to do together, or a contest to see who wins!');
       missionPick.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { startMission(b.dataset.mk); closePicker() });
       missionPick.querySelector('#pkPickX').onclick = closePicker;
     }
     function closePicker() { if (missionPick) { missionPick.remove(); missionPick = null } lastBoardT = w.time + 4 }
     const claim = (k, fn) => N.txn(`${base}/m/items/${k}`, cur => { if (cur === null) return null; const nv = fn(cur); return nv === undefined ? undefined : Object.assign({}, cur, nv) });
     const pending = new Set();
-    function missionTick(api) {
-      if (!M || M.done || M.fail) return; const P = api.P, now = N.now(), it = items();
-      if (now < M.t0) return;
-      if (M.k === 'apples' || M.k === 'stars') {
+    const starLive = (i, now) => now > M.t0 + i.s && now < M.t0 + i.s + 10000;
+    let chestHold = { k: null, t: 0 };
+    function missionTick(api, dt) {
+      if (!live()) return; const P = api.P, now = N.now(), it = items(), D = Dm(); if (!D || now < M.t0) return;
+      const ty = D.type;
+      if (M.end) { const el = $h('#pkTime'); if (el) el.textContent = '⏰ ' + Math.max(0, Math.ceil((M.t0 + M.end - now) / 1000)) }
+      if (ty === 'apples' || ty === 'stars') {
         it.forEach(i => {
-          if (i.by || pending.has(i.k)) return; if (M.k === 'stars' && !(now > M.t0 + i.s && now < M.t0 + i.s + 10000)) return;
-          if (Math.hypot(i.x - P.x, i.y - P.y) < 64) { pending.add(i.k); claim(i.k, c => c.by ? undefined : { by: me.uid }).then(r => { pending.delete(i.k); if (r.committed) { A.sfx(M.k === 'stars' ? 'shiny' : 'pop'); api.burst(i.x, i.y - 30, 14, M.k === 'stars' ? ['#ffd24e', '#fff3a6'] : ['#ff6b6b', '#7bd36a']); const got = items().filter(x => x.by).length; api.pop(i.x, i.y - 70, got + '!', '#e0782b'); Voice.say(got + '!') } }) }
+          if (i.by || pending.has(i.k) || (ty === 'stars' && !starLive(i, now))) return;
+          if (Math.hypot(i.x - P.x, i.y - P.y) < 64) { pending.add(i.k); claim(i.k, c => c.by ? undefined : { by: me.uid }).then(r => { pending.delete(i.k); if (!r.committed) return; A.sfx(ty === 'stars' ? 'shiny' : 'pop'); api.burst(i.x, i.y - 30, 14, ty === 'stars' ? ['#ffd24e', '#fff3a6'] : ['#ff6b6b', '#7bd36a']); const n = D.vs ? items().filter(x => x.by === me.uid).length : items().filter(x => x.by).length; api.pop(i.x, i.y - 70, n + '!', '#e0782b'); Voice.say(n + '!') }) }
         });
-        const got = it.filter(i => i.by).length;
-        if (got >= M.need) N.update(`${base}/m`, { done: true });
-        else if (M.k === 'stars' && now > M.t0 + M.end) N.update(`${base}/m`, { fail: true });
-        if (M.k === 'stars') { const el = $h('#pkTime'); if (el) el.textContent = '⏰ ' + Math.max(0, Math.ceil((M.t0 + M.end - now) / 1000)) }
+        const got = it.filter(i => i.by).length, timeUp = M.end && now > M.t0 + M.end;
+        if (D.vs) { if (timeUp || got >= it.length) N.update(`${base}/m`, { done: true }) }
+        else if (got >= M.need) N.update(`${base}/m`, { done: true });
+        else if (timeUp) N.update(`${base}/m`, { fail: true });
       }
-      if (M.k === 'ducks') {
+      if (ty === 'ducks') {
         it.forEach(i => { if (i.by || i.home || pending.has(i.k)) return; if (Math.hypot(i.x - P.x, i.y - P.y) < 70) { pending.add(i.k); claim(i.k, c => c.by ? undefined : { by: me.uid }).then(r => { pending.delete(i.k); if (r.committed) { A.sfx('quack'); const n = items().filter(x => x.by === me.uid && !x.home).length; Voice.say(n === 1 ? 'Peep! A duckling is following you! Take it to Mama Duck.' : n + '!') } }) } });
         const mine = it.filter(i => i.by === me.uid && !i.home);
         if (mine.length && Math.hypot(P.x - MAMA.x, P.y - MAMA.y) < 170) { const up = {}; mine.forEach(i => up[`items/${i.k}/home`] = 1); N.update(`${base}/m`, up); A.sfx('cheer'); Voice.say('Quack quack! Thank you!'); api.burst(MAMA.x, MAMA.y - 40, 20, ['#ffe36a', '#fff']) }
         if (it.length && it.every(i => i.home)) N.update(`${base}/m`, { done: true });
       }
-      if (M.k === 'gates') {
-        const g = M.g || 0, gi = it.find(i => +i.k === g);
-        if (gi && !pending.has('g') && Math.hypot(gi.x - P.x, gi.y + 10 - P.y) < 80) { pending.add('g'); N.txn(`${base}/m/g`, cur => cur === null ? null : cur === g ? g + 1 : undefined).then(r => { pending.delete('g'); if (r.committed) { A.sfx('shiny'); api.burst(gi.x, gi.y - 80, 24, ['#ff6b6b', '#ffb34e', '#ffe14e', '#6fd17a', '#6ab8ff', '#b88bff']); Voice.say(g + 1 < M.need ? `${g + 1}! Next gate!` : 'All the gates!') } }) }
-        if (g >= M.need) N.update(`${base}/m`, { done: true });
+      if (ty === 'gates') {
+        const g = myGate(), gi = it.find(i => +i.k === g);
+        if (gi && !pending.has('g') && Math.hypot(gi.x - P.x, gi.y + 10 - P.y) < 80) {
+          pending.add('g');
+          const done = () => { pending.delete('g'); A.sfx('shiny'); api.burst(gi.x, gi.y - 80, 24, ['#ff6b6b', '#ffb34e', '#ffe14e', '#6fd17a', '#6ab8ff', '#b88bff']); Voice.say(g + 1 < M.need ? `${g + 1}! Next gate!` : 'All the gates!') };
+          if (D.vs) N.set(`${base}/m/gp/${me.uid}`, g + 1).then(() => { done(); if (g + 1 >= M.need) N.txn(`${base}/m/winner`, cur => cur ? undefined : me.uid).then(() => N.update(`${base}/m`, { done: true })) });
+          else N.txn(`${base}/m/g`, cur => cur === null ? null : cur === g ? g + 1 : undefined).then(r => { if (r.committed) done(); else pending.delete('g') });
+        }
+        if (!D.vs && g >= M.need) N.update(`${base}/m`, { done: true });
+        if (D.vs && M.end && now > M.t0 + M.end) N.update(`${base}/m`, { done: true });
+      }
+      if (ty === 'chests') {
+        const near = (c, x, y) => Math.hypot(c.x - x, c.y - y) < 130;
+        const crowd = players.size + 1;
+        let here = null;
+        it.forEach(c => { if (!c.open && near(c, P.x, P.y)) here = c });
+        if (here) {
+          const count = 1 + [...players.values()].filter(p => near(here, p.x, p.y)).length, needN = here.big && crowd > 1 ? 2 : 1;
+          if (count >= needN) { if (chestHold.k !== here.k) chestHold = { k: here.k, t: 0 }; chestHold.t += dt; if (chestHold.t > 1 && !pending.has(here.k)) { pending.add(here.k); claim(here.k, c => c.open ? undefined : { open: 1 }).then(r => { pending.delete(here.k); if (r.committed) { A.sfx('open'); A.fanfare(); api.burst(here.x, here.y - 50, 34, ['#ffd24e', '#fff3a6', '#ff9fc8']); const n = items().filter(x => x.open).length; Voice.say(n < M.need ? `Treasure! ${n}!` : 'All the treasure!') } }) } }
+          else { chestHold = { k: null, t: 0 }; if (!here.told) { here.told = 1; Voice.say('This big chest needs two ponies! Call a friend!') } }
+        } else chestHold = { k: null, t: 0 };
+        if (it.length && it.every(c => c.open)) N.update(`${base}/m`, { done: true });
       }
     }
     function target(api) {
       if (R && R.state === 'run') return null;
-      if (!M || M.done || M.fail) return { x: BOARD.x, y: BOARD.y, lift: 150 };
-      if (N.now() < M.t0) return null;
-      const P = api.P, it = items();
-      if (M.k === 'gates') { const gi = it.find(i => +i.k === (M.g || 0)); return gi ? { x: gi.x, y: gi.y, lift: 190 } : null }
-      if (M.k === 'ducks' && it.some(i => i.by === me.uid && !i.home)) return { x: MAMA.x, y: MAMA.y, lift: 120 };
-      const now = N.now();
-      const open = it.filter(i => !i.by && !i.home && (M.k !== 'stars' || (now > M.t0 + i.s && now < M.t0 + i.s + 10000)));
+      if (!live()) return { x: BOARD.x, y: BOARD.y, lift: 150 };
+      const now = N.now(); if (now < M.t0) return null;
+      const P = api.P, it = items(), ty = T();
+      if (ty === 'gates') { const gi = it.find(i => +i.k === myGate()); return gi ? { x: gi.x, y: gi.y, lift: 190 } : null }
+      if (ty === 'ducks' && it.some(i => i.by === me.uid && !i.home)) return { x: MAMA.x, y: MAMA.y, lift: 120 };
+      const open = it.filter(i => ty === 'chests' ? !i.open : !i.by && !i.home && (ty !== 'stars' || starLive(i, now)));
       let best = null, bd = 1e9; open.forEach(i => { const d = Math.hypot(i.x - P.x, i.y - P.y); if (d < bd) { bd = d; best = i } });
-      return best ? { x: best.x, y: best.y, lift: 80 } : null;
+      return best ? { x: best.x, y: best.y, lift: ty === 'chests' ? 120 : 80 } : null;
     }
 
-    // ---------- race lobby ----------
-    offs.push(N.on(`${base}/race`, v => { R = v; renderLobby(); if (R && R.state === 'run' && R.lanes && R.lanes.some(l => l.u === me.uid) && !raceView && !ranSeeds.has(R.seed) && N.now() < R.t0 + 30000) { ranSeeds.add(R.seed); startRace(R) } }));
-    const ranSeeds = new Set();
-    const inGate = P => P.x > GATE.x - 120 && P.x < GATE.x + 120 && P.y > GATE.y - 110 && P.y < GATE.y + 110;
-    let lobbyOpen = false;
-    function renderLobby() {
-      const joined = R && R.j ? Object.entries(R.j) : [], amIn = joined.some(([u]) => u === me.uid);
-      const show = !raceView && (lobbyOpen || amIn);
-      if (!show) { if (lobbyEl) { lobbyEl.remove(); lobbyEl = null } return }
-      if (!lobbyEl) { lobbyEl = document.createElement('div'); lobbyEl.className = 'pk-lobby'; K.gameArea.appendChild(lobbyEl) }
-      const running = R && R.state === 'run' && N.now() < R.t0 + 40000;
-      lobbyEl.innerHTML = `<h3>🏁 Horse Race</h3><div class="pk-ppl">${joined.map(([u, j]) => `<div class="pk-pp"><img src="${(PONIES[j.pk] || PONIES.buttercup).file}" alt=""><b>${esc(j.n)}</b></div>`).join('') || '<p class="pk-none">Nobody is ready yet.</p>'}</div>
-        ${running ? '<p class="pk-none">A race is running. Wait for the next one!</p>' : amIn ? `<button class="acct-big" id="pkGo" data-say="Start the race">Start the race!</button><button class="acct-small alt" id="pkOut">Leave</button>` : `<button class="acct-big" id="pkIn2" data-say="Join the race">Join the race!</button><button class="acct-small alt" id="pkNo">Not now</button>`}`;
-      const q = s => lobbyEl.querySelector(s);
-      if (q('#pkIn2')) q('#pkIn2').onclick = () => { N.set(`${base}/race/j/${me.uid}`, Object.assign({ n: me.name }, look())); A.sfx('pop'); Voice.say('You joined! Wait for friends, then press start.') };
-      if (q('#pkNo')) q('#pkNo').onclick = () => { lobbyOpen = false; lobbyDismissT = w.time + 5; renderLobby() };
-      if (q('#pkOut')) q('#pkOut').onclick = () => { N.remove(`${base}/race/j/${me.uid}`); lobbyOpen = false; lobbyDismissT = w.time + 5 };
-      if (q('#pkGo')) q('#pkGo').onclick = () => {
-        N.txn(`${base}/race`, cur => {
-          if (cur && cur.state === 'run' && N.now() < (cur.t0 || 0) + 40000) return undefined;
-          const j = (cur && cur.j) || {}; const lanes = Object.entries(j).slice(0, 4).map(([u, v]) => ({ u, n: v.n, pk: v.pk, o: v.o || {} }));
-          if (!lanes.some(l => l.u === me.uid)) lanes.unshift(Object.assign({ u: me.uid, n: me.name }, look()));
-          const used = new Set(lanes.map(l => l.pk)), bots = Object.keys(PONIES).filter(k => !used.has(k));
-          while (lanes.length < 4) { const pk = bots.shift() || 'buttercup'; lanes.push({ bot: 1, n: PONIES[pk].name, pk, o: {} }) }
-          return { state: 'run', t0: N.now() + 4500, seed: Math.floor(Math.random() * 1e9), lanes, by: me.uid };
-        });
-      };
+    // ---------- horse race: ride into the starting gate to join; 2+ riders start by themselves ----------
+    offs.push(N.on(`${base}/race`, v => {
+      const prevJ = (R && R.j) || {}; R = v; const j = (R && R.j) || {};
+      Object.keys(j).forEach(u => { if (u !== me.uid && !prevJ[u] && !inGate(w.P) && !raceView) { toastLog(`🏁 ${esc(j[u].n)} wants to race!`); Voice.say(`${j[u].n} wants to race! Ride to the race track!`, { queue: true }) } });
+      renderLobby();
+      if (R && R.state === 'run' && R.lanes && R.lanes.some(l => l.u === me.uid) && !raceView && !ranSeeds.has(R.seed) && N.now() < R.t0 + 30000) { ranSeeds.add(R.seed); startRace(R) }
+    }));
+    const inGate = P => P.x > GATE.x - 130 && P.x < GATE.x + 130 && P.y > GATE.y - 120 && P.y < GATE.y + 120;
+    const racing = () => R && R.state === 'run' && N.now() < (R.t0 || 0) + 40000;
+    const joined = () => Object.entries((R && R.j) || {});
+    let atGate = false;
+    function startRaceNow() {
+      N.txn(`${base}/race`, cur => {
+        if (cur && cur.state === 'run' && N.now() < (cur.t0 || 0) + 40000) return undefined;
+        const j = (cur && cur.j) || {}; const lanes = Object.entries(j).slice(0, 4).map(([u, v]) => ({ u, n: v.n, pk: v.pk, o: v.o || {} }));
+        if (!lanes.some(l => l.u === me.uid)) lanes.unshift(Object.assign({ u: me.uid, n: me.name }, look()));
+        const used = new Set(lanes.map(l => l.pk)), bots = Object.keys(PONIES).filter(k => !used.has(k));
+        while (lanes.length < 4) { const pk = bots.shift() || 'buttercup'; lanes.push({ bot: 1, n: PONIES[pk].name, pk, o: {} }) }
+        return { state: 'run', t0: N.now() + 4500, seed: Math.floor(Math.random() * 1e9), lanes, by: me.uid };
+      });
     }
-    let lobbyDismissT = 0;
+    function renderLobby() {
+      const js = joined(), amIn = js.some(([u]) => u === me.uid);
+      if (raceView || !amIn) { if (lobbyEl) { lobbyEl.remove(); lobbyEl = null } return }
+      if (!lobbyEl) { lobbyEl = document.createElement('div'); lobbyEl.className = 'pk-lobby'; K.gameArea.appendChild(lobbyEl) }
+      const many = js.length > 1, left = many ? Math.max(0, Math.ceil((Math.max(...js.map(([, v]) => v.t || 0)) + 8000 - N.now()) / 1000)) : 0;
+      const sig = [js.map(([u]) => u).join(','), racing(), many, left].join('|'); if (lobbyEl.dataset.sig === sig) return; lobbyEl.dataset.sig = sig;
+      lobbyEl.innerHTML = `<h3>🏁 Horse Race</h3><div class="pk-ppl">${js.map(([u, j]) => `<div class="pk-pp"><img src="${(PONIES[j.pk] || PONIES.buttercup).file}" alt=""><b>${esc(j.n)}</b></div>`).join('')}</div>
+        ${racing() ? '<p class="pk-none">A race is running. Next one soon!</p>' : many ? `<p class="pk-count">Starting in <b>${left}</b>…</p><button class="acct-big" id="pkGo">Go now!</button>` : `<p class="pk-none">Waiting for friends… or race the computer ponies!</p><button class="acct-big" id="pkGo">Start!</button>`}`;
+      const go = lobbyEl.querySelector('#pkGo'); if (go) go.onclick = startRaceNow;
+    }
+    function gateTick() {
+      const g = inGate(w.P), js = joined(), amIn = js.some(([u]) => u === me.uid);
+      if (g && !amIn && !racing() && !raceView) { N.set(`${base}/race/j/${me.uid}`, Object.assign({ n: me.name, t: N.now() }, look())); if (!atGate) { A.sfx('pop'); Voice.say(js.length ? `You're racing with ${js.map(([, j]) => j.n).join(' and ')}! Get ready!` : 'Horse race! Wait for friends, or press start!') } }
+      if (!g && amIn && Math.hypot(w.P.x - GATE.x, w.P.y - GATE.y) > 320) N.remove(`${base}/race/j/${me.uid}`);
+      atGate = g;
+      if (amIn && js.length > 1 && !racing() && !raceView) { const last = Math.max(...js.map(([, v]) => v.t || 0)); if (N.now() > last + 8000 && js[0][0] === me.uid) startRaceNow() }
+      if (lobbyEl) renderLobby();
+    }
+
+    // ---------- rodeo contests: everyone plays the same event, then compare scores ----------
+    let RC = null, rcEl = null, rcPick = null, rcLeft = 0;
+    offs.push(N.on(`${base}/rc`, v => { RC = v; renderRC() }));
+    const rcWaiting = () => RC && RC.id && N.now() < RC.t0 && N.now() > RC.t0 - 30000;
+    function renderRC() {
+      if (!rcWaiting() || raceView) { if (rcEl) { rcEl.remove(); rcEl = null } return }
+      const ev = K.EVENTS.find(e => e.key === RC.ev); if (!ev) return;
+      const js = Object.entries(RC.j || {}), amIn = !!(RC.j || {})[me.uid], left = Math.max(0, Math.ceil((RC.t0 - N.now()) / 1000));
+      if (!rcEl) { rcEl = document.createElement('div'); rcEl.className = 'pk-rc'; K.gameArea.appendChild(rcEl); if (!amIn && RC.by !== me.uid) { A.sfx('shiny'); Voice.say(`${RC.byN} started a ${ev.name} contest! Tap join to play!`) } }
+      const sig = [js.length, amIn, left].join('|'); if (rcEl.dataset.sig === sig) return; rcEl.dataset.sig = sig;
+      rcEl.innerHTML = `<div class="pk-rc-ic">${ev.icon}</div><div class="pk-rc-tx"><b>${ev.name} contest</b><small>${js.map(([, j]) => esc(j.n)).join(', ')} · starts in ${left}</small></div>${amIn ? '<span class="pk-rc-ok">✓ In!</span>' : '<button class="acct-small go" id="rcJoin">Join</button>'}`;
+      const b = rcEl.querySelector('#rcJoin'); if (b) b.onclick = () => { N.set(`${base}/rc/j/${me.uid}`, Object.assign({ n: me.name }, look())); A.sfx('pop'); Voice.say("You're in! Get ready!") };
+      if (left !== rcLeft) { rcLeft = left; if (amIn && left <= 3 && left > 0) A.sfx('tick') }
+    }
+    function rcTick() {
+      if (RC && RC.id && !rcLaunched.has(RC.id) && (RC.j || {})[me.uid] && N.now() >= RC.t0 && N.now() < RC.t0 + 20000) { rcLaunched.add(RC.id); launchRodeo(RC) }
+      if (rcWaiting()) renderRC(); else if (rcEl) renderRC();
+    }
+    function openRodeoPicker() {
+      if (rcPick || rcWaiting()) return; A.sfx('pop');
+      rcPick = document.createElement('div'); rcPick.className = 'pk-pick';
+      rcPick.innerHTML = `<div class="pk-pick-card"><h3>🤠 Rodeo contest!</h3><p class="pk-none">Everyone plays the same event. Best score wins!</p><div class="pk-pick-grid five">${K.EVENTS.map(e => `<button data-ev="${e.key}" data-say="${esc(e.name)}"><span>${e.icon}</span><b>${e.name}</b></button>`).join('')}</div><button class="acct-small alt" id="rcX">Not now</button></div>`;
+      K.gameArea.appendChild(rcPick); Voice.say('Rodeo contest! Pick an event. Your friends can join!');
+      rcPick.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { N.set(`${base}/rc`, { id: N.newKey(`${base}/rc`), ev: b.dataset.ev, by: me.uid, byN: me.name, t0: N.now() + 12000, j: { [me.uid]: Object.assign({ n: me.name }, look()) } }); closeRodeoPicker(); Voice.say('Waiting for friends to join!') });
+      rcPick.querySelector('#rcX').onclick = closeRodeoPicker;
+    }
+    function closeRodeoPicker() { if (rcPick) { rcPick.remove(); rcPick = null } lastRodeoT = w.time + 4 }
+    let lastRodeoT = 0;
+    function launchRodeo(rc) {
+      window.ppContest = { host, id: rc.id, ev: rc.ev, base, hostName, t: Date.now() };
+      Voice.say('Go! Do your best!');
+      K.startRodeoEvent(rc.ev); // leaves the park; ppRodeoDone brings everyone back
+    }
 
     // ---------- loop hooks ----------
     function update(dt, api) {
@@ -287,34 +390,35 @@
       players.forEach(p => { const ox = p.x, oy = p.y, q = sample(p); if (q) { if (Math.hypot(q.x - p.x, q.y - p.y) > 400) { p.x = q.x; p.y = q.y } else { const f = Math.min(1, dt * 20); p.x += (q.x - p.x) * f; p.y += (q.y - p.y) * f } } const mv = Math.hypot(p.x - ox, p.y - oy) > .4; if (mv) p.step += dt; p.mv = mv || p.m; const lt = p.trail[p.trail.length - 1]; if (!lt || Math.hypot(p.x - lt.x, p.y - lt.y) > 6) { p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 120) p.trail.shift() } });
       // board
       const P = api.P;
-      if (Math.hypot(P.x - BOARD.x, P.y - BOARD.y) < 110 && w.time > lastBoardT && !missionPick) { if (!M || M.done || M.fail || N.now() - (M.t0 || 0) > 20 * 60000) openMissionPicker(); else { lastBoardT = w.time + 6; Voice.say('A mission is already going! Help your friends.') } }
+      if (Math.hypot(P.x - BOARD.x, P.y - BOARD.y) < 110 && w.time > lastBoardT && !missionPick) { if (!live()) openMissionPicker(); else { lastBoardT = w.time + 6; Voice.say(Dm().vs ? 'A contest is going! Hurry!' : 'A mission is already going! Help your friends.') } }
       if (missionPick && Math.hypot(P.x - BOARD.x, P.y - BOARD.y) > 260) closePicker();
-      // race gate
-      const g = inGate(P); if (g && !lobbyOpen && w.time > lobbyDismissT) { lobbyOpen = true; A.sfx('pop'); Voice.say('Horse race! Join the race, then press start!'); renderLobby() } else if (!g && lobbyOpen && Math.hypot(P.x - GATE.x, P.y - GATE.y) > 300) { lobbyOpen = false; renderLobby() }
-      missionTick(api);
-      if (M && M.k === 'stars' && !M.done) renderTimeOnly();
+      gateTick(); rcTick();
+      if (Math.hypot(P.x - RODEO.x, P.y - RODEO.y) < 110 && w.time > lastRodeoT && !rcPick) { if (rcWaiting()) { lastRodeoT = w.time + 6 } else openRodeoPicker() }
+      if (rcPick && Math.hypot(P.x - RODEO.x, P.y - RODEO.y) > 260) closeRodeoPicker();
+      missionTick(api, dt);
     }
-    let lastProg = '';
-    function renderTimeOnly() { const sig = JSON.stringify(M.items) + (M.g || 0); if (sig !== lastProg) { lastProg = sig; renderMission() } }
-    const dk = () => M && M.k ? JSON.stringify(M.items) + (M.g || 0) : '';
+    const dk = () => M && M.k ? JSON.stringify(M.items) + (M.g || 0) + JSON.stringify(M.gp || 0) + players.size : '';
     let lastDk = '';
     function drawUnder(cx, api) {
       const s = dk(); if (s !== lastDk) { lastDk = s; renderMission() }
-      if (!M || M.done || M.fail) return; const now = N.now(); if (now < M.t0) return;
-      if (M.k === 'gates') items().forEach(i => { const next = +i.k === (M.g || 0), done = +i.k < (M.g || 0); drawGate(cx, i.x, i.y, api.time, next, done, +i.k + 1) });
+      if (!live()) return; const now = N.now(); if (now < M.t0) return;
+      if (T() === 'gates') { const g = myGate(); items().forEach(i => drawGate(cx, i.x, i.y, api.time, +i.k === g, +i.k < g, +i.k + 1)) }
     }
     function drawOver(cx, api) {
       const now = N.now(), t = api.time;
-      if (M && !M.done && !M.fail && now >= M.t0) {
+      if (live() && now >= M.t0) {
+        const ty = T();
         items().forEach(i => {
-          if (M.k === 'apples' && !i.by) drawApple(cx, i.x, i.y, t, +i.k);
-          if (M.k === 'stars' && !i.by && now > M.t0 + i.s && now < M.t0 + i.s + 10000) { const age = (now - M.t0 - i.s) / 1000, fall = Math.max(0, 1 - age * 2.2); const y = i.y - 30 - fall * 400; cx.save(); cx.globalAlpha = age > 8.5 ? .5 + .5 * Math.sin(t * 20) : 1; wShadow(cx, i.x, i.y, 18 * (1 - fall), 6, .2); drawStar(cx, i.x, y, 22, t * 2); cx.restore() }
-          if (M.k === 'ducks') { let x = i.x, y = i.y, flip = false; const ownerTrail = i.by === me.uid ? w.hist : i.by && players.get(i.by) ? players.get(i.by).trail : null;
+          if (ty === 'apples' && !i.by) drawApple(cx, i.x, i.y, t, +i.k);
+          if (ty === 'chests') { K.drawChest(cx, { x: i.x, y: i.y, open: i.open, shake: chestHold.k === i.k ? 1 : 0 }, chestHold.k === i.k, t); if (i.big && !i.open && players.size > 0) hudText(cx, '👥 2', i.x, i.y - 100, 22, '#fff') }
+          if (ty === 'stars' && !i.by && now > M.t0 + i.s && now < M.t0 + i.s + 10000) { const age = (now - M.t0 - i.s) / 1000, fall = Math.max(0, 1 - age * 2.2); const y = i.y - 30 - fall * 400; cx.save(); cx.globalAlpha = age > 8.5 ? .5 + .5 * Math.sin(t * 20) : 1; wShadow(cx, i.x, i.y, 18 * (1 - fall), 6, .2); drawStar(cx, i.x, y, 22, t * 2); cx.restore() }
+          if (ty === 'ducks') { let x = i.x, y = i.y, flip = false; const ownerTrail = i.by === me.uid ? w.hist : i.by && players.get(i.by) ? players.get(i.by).trail : null;
             if (i.home) { const n = +i.k; x = MAMA.x - 70 + (n % 3) * 44; y = MAMA.y + 40 + Math.floor(n / 3) * 30 }
             else if (i.by) { const tr0 = ownerTrail || []; const mineList = items().filter(j => j.by === i.by && !j.home), idx = mineList.findIndex(j => j.k === i.k); const op = i.by === me.uid ? w.P : players.get(i.by); let tp = tr0[Math.max(0, tr0.length - 1 - (idx + 1) * 9)]; if (!tp || (op && Math.hypot(tp.x - op.x, tp.y - op.y) > 60 + idx * 70)) tp = op ? { x: op.x - (op.face || op.f || 1) * (70 + idx * 42), y: op.y + 14 } : null; if (tp) { x = tp.x; y = tp.y + 10; flip = op ? op.x < tp.x : false } }
             drawCritter(cx, '🐥', x, y, 46, flip, t + +i.k) }
         });
       }
+      if (M && M.vs && !M.done && now < M.t0 && now > M.t0 - 4000) hudText(cx, String(Math.ceil((M.t0 - now) / 1000)), w.P.x, w.P.y - 200, 70, '#ffd24e');
       players.forEach(p => drawRemoteTags(cx, p, t));
       drawTags(cx, w.P.x, w.P.y, me.name, my, t, true);
     }
@@ -343,11 +447,11 @@
     // ---------- race ----------
     function startRace(r) {
       w.paused = true; hud.classList.add('hidden'); K.gameArea.classList.add('pk-racing'); if (lobbyEl) { lobbyEl.remove(); lobbyEl = null } closePicker();
-      raceView = makeRace(r, N, me, base, () => { raceView = null; w.paused = false; K.gameArea.classList.remove('pk-racing'); hud.classList.remove('hidden'); lobbyOpen = false; lobbyDismissT = w.time + 6; renderLobby(); A.setScene('ride') });
+      raceView = makeRace(r, N, me, base, () => { raceView = null; w.paused = false; K.gameArea.classList.remove('pk-racing'); hud.classList.remove('hidden'); renderLobby(); A.setScene('ride') });
       N.remove(`${base}/race/j/${me.uid}`).catch(() => { });
     }
 
-    if (N.mode === 'local') window.__park = { w, players, voice, get M() { return M }, get R() { return R }, get race() { return raceView } };
+    if (N.mode === 'local') window.__park = { w, players, voice, get pending() { return [...pending] }, get hold() { return chestHold }, get M() { return M }, get R() { return R }, get race() { return raceView } };
     // ---------- leave ----------
     K.setCleanup(() => {
       alive = false; clearInterval(ensureEnts); clearTimeout(mergeT); K.gameArea.classList.remove('pk-racing'); offs.forEach(f => { try { f() } catch (e) { } });
@@ -356,6 +460,25 @@
       O.setPark(null); w.destroy(); K.persist();
     });
   }
+
+  // Rodeo contest results: called by the rodeo when an event ends (index.html rodeoFinish).
+  window.ppRodeoDone = (ev, score) => {
+    const C = window.ppContest; window.ppContest = null;
+    if (!C || C.ev !== ev.key || Date.now() - C.t > 5 * 60000 || !O.net || !O.me) return null;
+    const N = O.net, me = O.me, path = `${C.base}/rc`, id = 'ppBoard' + Date.now();
+    N.set(`${path}/res/${me.uid}`, { s: score, n: me.name, pk: K.save.current }).catch(() => { });
+    let off = null, cheered = false;
+    const paint = rc => {
+      const el = document.getElementById(id); if (!el) { if (off) off(); return }
+      if (!rc || rc.id !== C.id) return;
+      const res = Object.entries(rc.res || {}).sort((a, b) => ev.best === 'low' ? a[1].s - b[1].s : b[1].s - a[1].s);
+      const wait = Object.entries(rc.j || {}).filter(([u]) => !(rc.res || {})[u]);
+      el.innerHTML = `<b class="ppb-h">🏆 ${esc(ev.name)} contest</b>${res.map(([u, r], i) => `<div class="${u === me.uid ? 'me' : ''}"><span>${['🥇', '🥈', '🥉', '🎀', '🎀', '🎀'][i]}</span><img src="${(PONIES[r.pk] || PONIES.buttercup).file}" alt=""><b>${esc(r.n)}</b><i>${ev.fmt(r.s)}</i></div>`).join('')}${wait.map(([, j]) => `<div class="wait"><span>⏳</span><b>${esc(j.n)}</b><i>still playing…</i></div>`).join('')}`;
+      if (!wait.length && res.length > 1 && !cheered) { cheered = true; const w0 = res[0]; Voice.say(w0[0] === me.uid ? 'You won the contest!' : `${w0[1].n} won the contest!`, { queue: true }); if (w0[0] === me.uid) A.fanfare() }
+    };
+    setTimeout(() => { off = N.on(path, paint) }, 30);
+    return { html: `<div class="pp-board" id="${id}">Waiting for scores…</div>`, back: () => { if (off) off(); window.PonyPark.start(C.host) } };
+  };
 
   // ======================================================================= drawings
   function drawFountain(cx, o, api) {
@@ -383,6 +506,7 @@
     cx.restore(); if (!done) hudText(cx, String(n), x, y - 120, 30, next ? '#fff' : '#ddd');
   }
   function drawWhiteRail(cx, o) { const r = o.rect; cx.fillStyle = '#ffffff'; cx.strokeStyle = '#9aa0a8'; cx.lineWidth = 2; if (r[2] - r[0] > r[3] - r[1]) { for (let x = r[0]; x <= r[2]; x += 60) { cx.fillRect(x - 4, r[1] - 26, 8, 34); cx.strokeRect(x - 4, r[1] - 26, 8, 34) } cx.fillRect(r[0], r[1] - 22, r[2] - r[0], 7); cx.fillRect(r[0], r[1] - 8, r[2] - r[0], 7) } else { for (let y = r[1]; y <= r[3]; y += 60) { cx.fillRect(r[0] - 2, y - 30, 10, 34) } cx.fillRect(r[0], r[1] - 20, 8, r[3] - r[1]) } }
+  function drawRodeoSign(cx, o) { const { x, y } = o; wShadow(cx, x, y, 34, 8); cx.fillStyle = '#8a5a3a'; cx.fillRect(x - 5, y - 90, 10, 90); cx.fillStyle = '#ffe9b8'; cx.strokeStyle = '#6b3f24'; cx.lineWidth = 4; rrect(cx, x - 74, y - 142, 148, 58, 12); cx.fill(); cx.stroke(); K.wEmoji(cx, '🤠', x - 46, y - 102, 30); hudText(cx, 'RODEO', x + 16, y - 113, 24, '#d0503a', '#fff') }
   function drawRaceSign(cx, o, api) { const { x, y } = o; wShadow(cx, x, y, 30, 8); cx.fillStyle = '#8a5a3a'; cx.fillRect(x - 5, y - 90, 10, 90); cx.fillStyle = '#fff'; cx.strokeStyle = '#5d4854'; cx.lineWidth = 4; rrect(cx, x - 64, y - 140, 128, 56, 12); cx.fill(); cx.stroke(); K.wEmoji(cx, '🏁', x - 34, y - 100, 30); hudText(cx, 'RACE', x + 20, y - 112, 24, '#ff5a8a', '#fff'); }
 
   // ======================================================================= horse race

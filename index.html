@@ -1853,7 +1853,7 @@ window.PonyAudio=(()=>{
   function startEvent(key){gameCleanup();gameCleanup=()=>{};gameArea.innerHTML='';PonyAudio.setScene('rodeo');const ev=EVENTS.find(e=>e.key===key);activityTitle.textContent=ev.name;({barrel:evBarrel,trick:evTrick,jump:evJump,rope:evRope,bronc:evBronc})[key](ev)}
   function rodeoFinish(ev,score,ribbon,stars,title,text){const r=save.rodeo[ev.key];const better=!r||(ev.best==='low'?score<r.best:score>r.best);const rank={rosette:0,bronze:1,silver:2,gold:3};
     if(better)save.rodeo[ev.key]={best:score,ribbon:r&&rank[r.ribbon]>rank[ribbon]?r.ribbon:ribbon};else if(rank[ribbon]>rank[r.ribbon])r.ribbon=ribbon;
-    PonyAudio.sfx('cheer');setTimeout(()=>Voice.say({rosette:'You won a rosette',bronze:'Bronze ribbon',silver:'Silver ribbon',gold:'Gold ribbon'}[ribbon]+'!',{queue:true}),50);finishGame(title,`<span class="big-ribbon">${RIBBONS[ribbon]}</span><br>${text}${better&&r?'<br><b>New personal best!</b>':''}`,stars,()=>startEvent(ev.key),[{label:'Rodeo menu',fn:startRodeo}])}
+    PonyAudio.sfx('cheer');setTimeout(()=>Voice.say({rosette:'You won a rosette',bronze:'Bronze ribbon',silver:'Silver ribbon',gold:'Gold ribbon'}[ribbon]+'!',{queue:true}),50);const C=window.ppRodeoDone&&window.ppRodeoDone(ev,score);finishGame(title,`<span class="big-ribbon">${RIBBONS[ribbon]}</span><br>${text}${better&&r?'<br><b>New personal best!</b>':''}${C?C.html:''}`,stars,C?C.back:()=>startEvent(ev.key),C?[]:[{label:'Rodeo menu',fn:startRodeo}]);if(C){const b=gameArea.querySelector('.game-over button');if(b)b.textContent='🎠 Back to Pony Park'}}
   // ---- shared helpers ----
   function countdown(onGo,alive){const el=document.createElement('div');el.className='countdown';gameArea.appendChild(el);let n=3;
     const step=()=>{if(!alive())return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(n>0){el.textContent=n;PonyAudio.sfx('tick');n--;setTimeout(step,650)}else{el.textContent='GO!';PonyAudio.sfx('go');setTimeout(()=>el.remove(),650);onGo()}};setTimeout(step,250)}
@@ -2153,7 +2153,7 @@ window.PonyAudio=(()=>{
   window.PonyKit={get save(){return save},KEY,persist,render,Voice,hint,say,goalMessage,earn,earnLeft,dayCap,localDay,clamp,current,
     startGame,closeGame,registerGame:(k,fn)=>{EXTRA_GAMES[k]=fn},setCleanup:f=>{gameCleanup=f},get activeGame(){return activeGame},gameArea,activityTitle,gameScore,
     createWorld,makeStage,ponySprite,drawPony,PONIES,PONY_CROP,burst,drawParticles,drawPops,wShadow,wEmoji,wBubble,drawStar,starPath,rnd,rrect,sideStage,sideArena,drawSpr,countdown,hudText,crowdPerson,
-    drawCritter,DRAW,fadeTo,drawSparkles,sparkly,drawCarrot,drawChest,riderSprite,PonyAudio,$,$$};
+    drawCritter,DRAW,fadeTo,EVENTS,rodeoFinish,startRodeoEvent:k=>{rodeoHorse=save.current;startEvent(k)},drawSparkles,sparkly,drawCarrot,drawChest,riderSprite,PonyAudio,$,$$};
   window.dispatchEvent(new Event('ponykit'));
 })();
 </script>
