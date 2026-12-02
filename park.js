@@ -103,15 +103,26 @@
     let sendT = 0, lastSent = '';
     function sendPos(dt) {
       sendT -= dt; if (sendT > 0) return; const P = w.P, v = { x: Math.round(P.x), y: Math.round(P.y), f: P.face, s: P.swim ? 1 : 0, m: P.moving ? 1 : 0 };
-      const sig = JSON.stringify(v); if (sig === lastSent && sendT > -2) return; sendT = .12; lastSent = sig; v.t = N.now(); N.update(myPath, v).catch(() => { });
+      const sig = JSON.stringify(v); if (sig === lastSent && sendT > -2) return; sendT = .1; lastSent = sig; v.t = N.now(); N.update(myPath, v).catch(() => { });
     }
 
     // ---------- other players ----------
     offs.push(N.onChild(`${base}/p`, {
-      added(uid, v) { if (uid === me.uid || !v) return; const p = Object.assign({ uid, x: v.x, y: v.y, tx: v.x, ty: v.y, trail: [], step: 0, chat: null }, v); players.set(uid, p); A.sfx('pop'); Voice.say(`${v.n} is here!`); toastLog(`👋 ${v.n} joined`); count(); voice.peer(uid); },
-      changed(uid, v) { const p = players.get(uid); if (!p || !v) return; Object.assign(p, v, { tx: v.x, ty: v.y }); if (v.e && v.e.t !== p.eT) { p.eT = v.e.t; A.sfx('pop') } },
+      added(uid, v) { if (uid === me.uid || !v) return; const p = Object.assign({ uid, trail: [], step: 0, chat: null, buf: [{ t: v.t || N.now(), x: v.x, y: v.y }] }, v); players.set(uid, p); A.sfx('pop'); Voice.say(`${v.n} is here!`); toastLog(`👋 ${v.n} joined`); count(); voice.peer(uid); },
+      changed(uid, v) { const p = players.get(uid); if (!p || !v) return; const sx = p.x, sy = p.y; Object.assign(p, v); p.x = sx; p.y = sy; snap(p, v); if (v.e && v.e.t !== p.eT) { p.eT = v.e.t; A.sfx('pop') } },
       removed(uid) { const p = players.get(uid); if (!p) return; players.delete(uid); toastLog(`👋 ${p.n} left`); count(); voice.drop(uid) },
     }));
+    // Snapshot interpolation: play other players back ~200 ms behind, between timestamped positions.
+    const DELAY = 200;
+    function snap(p, v) { if (v.x == null) return; const t = v.t || N.now(), last = p.buf[p.buf.length - 1]; if (last && t <= last.t) return; p.buf.push({ t, x: v.x, y: v.y }); if (p.buf.length > 30) p.buf.shift() }
+    function sample(p) {
+      const b = p.buf, rt = N.now() - DELAY; if (!b.length) return null;
+      if (rt <= b[0].t) return b[0];
+      for (let i = b.length - 1; i > 0; i--) if (b[i - 1].t <= rt) { const a = b[i - 1], c = b[i]; if (rt >= c.t) break; const k = (rt - a.t) / Math.max(1, c.t - a.t); return { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k } }
+      const L = b[b.length - 1], P = b[b.length - 2], over = Math.min(250, rt - L.t);
+      if (!P || L.t - P.t > 600 || over <= 0) return L;
+      const vx = (L.x - P.x) / (L.t - P.t), vy = (L.y - P.y) / (L.t - P.t); return { x: L.x + vx * over, y: L.y + vy * over };
+    }
     function count() { $h('#pkCount').textContent = players.size + 1; renderPeople() }
     function renderPeople() {
       const s = $h('#pkPeopleSheet'); if (s.classList.contains('hidden')) return;
@@ -273,7 +284,7 @@
     function update(dt, api) {
       if (!alive) return;
       sendPos(dt); K.gameScore.textContent = Math.floor(K.save.stars);
-      players.forEach(p => { const f = Math.min(1, dt * 9); const ox = p.x, oy = p.y; p.x += (p.tx - p.x) * f; p.y += (p.ty - p.y) * f; const mv = Math.hypot(p.x - ox, p.y - oy) > .4; if (mv) p.step += dt; p.mv = mv || p.m; const lt = p.trail[p.trail.length - 1]; if (!lt || Math.hypot(p.x - lt.x, p.y - lt.y) > 6) { p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 120) p.trail.shift() } });
+      players.forEach(p => { const ox = p.x, oy = p.y, q = sample(p); if (q) { if (Math.hypot(q.x - p.x, q.y - p.y) > 400) { p.x = q.x; p.y = q.y } else { const f = Math.min(1, dt * 20); p.x += (q.x - p.x) * f; p.y += (q.y - p.y) * f } } const mv = Math.hypot(p.x - ox, p.y - oy) > .4; if (mv) p.step += dt; p.mv = mv || p.m; const lt = p.trail[p.trail.length - 1]; if (!lt || Math.hypot(p.x - lt.x, p.y - lt.y) > 6) { p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 120) p.trail.shift() } });
       // board
       const P = api.P;
       if (Math.hypot(P.x - BOARD.x, P.y - BOARD.y) < 110 && w.time > lastBoardT && !missionPick) { if (!M || M.done || M.fail || N.now() - (M.t0 || 0) > 20 * 60000) openMissionPicker(); else { lastBoardT = w.time + 6; Voice.say('A mission is already going! Help your friends.') } }
