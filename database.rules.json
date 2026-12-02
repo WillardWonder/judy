@@ -15,7 +15,9 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid",
-        "n": { ".validate": "newData.isString() && newData.val().length <= 24" }
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        }
       }
     },
     "codes": {
@@ -74,6 +76,9 @@
               ".write": "auth != null && (auth.uid === $host || root.child('friends').child($host).child(auth.uid).exists()) && ((!data.exists() && newData.child('f').val() === auth.uid) || (auth.uid === $to && !newData.exists()))"
             }
           }
+        },
+        "rc": {
+          ".write": "auth != null && (auth.uid === $host || root.child('friends').child($host).child(auth.uid).exists())"
         }
       }
     }
