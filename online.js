@@ -170,6 +170,13 @@
     const on = [...friends.values()].filter(f => f.st).length;
     b.innerHTML = `<span class="who-face">👫</span><span class="who-name">${me ? esc(me.name) : 'Friends'}</span>${on ? `<i class="who-dot">${on}</i>` : ''}`;
   }
+  // Pony Park goes where friends already are: a park with the most friends in it, else your own.
+  function bestPark() {
+    const n = {}; friends.forEach(f => { if (f.st && f.st.park) n[f.st.park] = (n[f.st.park] || 0) + 1 });
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : me.uid;
+  }
+  O.bestPark = () => me ? bestPark() : null;
   function addParkCard() {
     const gc = document.querySelector('.game-cards'); if (!gc || gc.querySelector('[data-game="park"]')) return;
     const b = document.createElement('button'); b.className = 'game-card park-card'; b.dataset.game = 'park';
@@ -179,7 +186,7 @@
       document.getElementById('playModal').classList.add('hidden');
       if (O.mode === 'off') return K.goalMessage("Online play isn't set up yet. Ask a grown-up!");
       if (!me) return showWho();
-      O.startPark(me.uid);
+      O.startPark(bestPark());
     });
   }
   let panel = null;
@@ -208,7 +215,7 @@
       <div class="fr-list">${list.length ? list.map(f => `<div class="fr-row ${f.st ? 'on' : ''}" data-u="${esc(f.uid)}"><img src="${ponyImg(f.pk)}" alt=""><div class="fr-who"><b>${esc(f.name)}</b><small>${f.st ? (f.st.park ? 'In Pony Park' : 'Online') : 'Away'}</small></div>${f.st && f.st.park ? `<button class="acct-small go" data-join="${esc(f.st.park)}">Join</button>` : ''}${f.st ? `<button class="acct-small alt" data-inv="${esc(f.uid)}">Invite</button>` : ''}<button class="acct-x" data-rm="${esc(f.uid)}" aria-label="Remove friend">×</button></div>`).join('') : '<p class="fr-empty">No friends yet. Add a friend with their code!</p>'}</div>`;
     const b = panel.querySelector('.fr-body');
     b.querySelector('#frSwitch').onclick = switchPlayer;
-    b.querySelector('#frPark').onclick = () => { panel.classList.add('hidden'); O.startPark(me.uid) };
+    b.querySelector('#frPark').onclick = () => { panel.classList.add('hidden'); O.startPark(bestPark()) };
     b.querySelector('#frAdd').onclick = async () => { const m = b.querySelector('#frMsg'); try { m.textContent = 'Looking…'; const n = await addFriend(b.querySelector('#frIn').value); m.textContent = frMsg = `${n} is your friend now!`; K.Voice.say(`${n} is your friend now!`); K.PonyAudio.fanfare() } catch (e) { m.textContent = frMsg = e.message; K.Voice.say(e.message) } };
     b.querySelectorAll('[data-join]').forEach(x => x.onclick = () => { panel.classList.add('hidden'); O.startPark(x.dataset.join) });
     b.querySelectorAll('[data-inv]').forEach(x => x.onclick = () => { invite(x.dataset.inv); x.textContent = 'Sent!'; x.disabled = true; K.Voice.say('Invite sent!') });

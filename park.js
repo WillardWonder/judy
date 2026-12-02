@@ -123,7 +123,22 @@
       s.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { O.invite(b.dataset.inv); b.textContent = 'Sent!'; b.disabled = true; Voice.say('Invite sent!') });
       s.querySelector('#pkFriends').onclick = () => O.openFriends();
     }
-    const unFriends = O.onChange(renderPeople); offs.push(unFriends);
+    const unFriends = O.onChange(() => { renderPeople(); elsewhere() }); offs.push(unFriends);
+    // friends playing in a different park: offer a Join button, and merge automatically when both are alone
+    let elseEl = null, mergeT = null;
+    function elsewhere() {
+      if (!alive) return;
+      const other = [...O.friends.values()].filter(f => f.st && f.st.park && f.st.park !== host);
+      if (!other.length) { if (elseEl) { elseEl.remove(); elseEl = null } return }
+      const f = other[0], ph = f.st.park, pname = ph === f.uid ? f.name + "'s" : ((O.friends.get(ph) || {}).name || 'a friend') + "'s";
+      if (!elseEl) { elseEl = document.createElement('div'); elseEl.className = 'pk-else'; hud.appendChild(elseEl) }
+      elseEl.innerHTML = `<img src="${(PONIES[f.pk] || PONIES.buttercup).file}" alt=""><span><b>${esc(f.name)}</b> is in ${esc(pname)} park</span><button class="acct-small go">Join</button>`;
+      elseEl.querySelector('button').onclick = () => window.PonyPark.start(ph);
+      if (!mergeT && players.size === 0 && ph === f.uid && host === me.uid && me.uid > f.uid) {
+        mergeT = setTimeout(() => { mergeT = null; if (alive && players.size === 0) { Voice.say(`Going to ${f.name}'s park!`); window.PonyPark.start(ph) } }, 2500);
+      }
+    }
+    setTimeout(elsewhere, 800);
 
     // ---------- emotes + chat ----------
     function emote(e) { my.e = { k: e, t: N.now() }; N.update(myPath, { e: my.e }).catch(() => { }); A.sfx('pop') }
@@ -324,7 +339,7 @@
     if (N.mode === 'local') window.__park = { w, players, voice, get M() { return M }, get R() { return R }, get race() { return raceView } };
     // ---------- leave ----------
     K.setCleanup(() => {
-      alive = false; clearInterval(ensureEnts); K.gameArea.classList.remove('pk-racing'); offs.forEach(f => { try { f() } catch (e) { } });
+      alive = false; clearInterval(ensureEnts); clearTimeout(mergeT); K.gameArea.classList.remove('pk-racing'); offs.forEach(f => { try { f() } catch (e) { } });
       voice.close(); if (raceView) raceView.destroy();
       N.dcCancel(myPath).catch(() => { }); N.remove(myPath).catch(() => { }); N.remove(`${base}/race/j/${me.uid}`).catch(() => { });
       O.setPark(null); w.destroy(); K.persist();

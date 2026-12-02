@@ -123,3 +123,7 @@
 .race-res .pod small{font-weight:800;color:#8a7080}
 @media(max-width:520px){.race-tip{left:16px;transform:none;font-size:15px}.race-jump{width:96px;height:96px}}
 .pk-racing .minimap,.pk-racing .quest-banner,.pk-racing .game-message{display:none}
+.pk-else{position:absolute;right:10px;top:10px;z-index:17;display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100% - 20px));padding:6px 8px;border-radius:18px;background:rgba(255,250,240,.96);border:3px solid #fff;box-shadow:0 3px 0 #8f6071,0 0 0 2px #674554;font:800 15px "Trebuchet MS",system-ui,sans-serif;color:#5d4854}
+.pk-else img{width:54px}
+.pk-else span{flex:1}
+@media(max-width:600px){.pk-else{top:62px}}
