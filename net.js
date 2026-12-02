@@ -10,7 +10,7 @@ const devWS = qs.get('net');
 const devOK = devWS && /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(devWS);
 
 export const nameKey = n => String(n || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
-const emailFor = n => nameKey(n) + '@players.pony-pals.firebaseapp.com';
+const emailFor = n => nameKey(n) + "@players.judysranch-259c9.firebaseapp.com";
 const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const err = (code, msg) => Object.assign(new Error(msg), { code });
 
