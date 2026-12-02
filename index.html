@@ -78,7 +78,7 @@ button:focus-visible{outline:4px solid white;outline-offset:4px}
 .play-panel{width:min(820px,95vw)}.play-intro{margin:-5px 0 15px;text-align:center;font-weight:800;opacity:.75}.game-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.game-card{cursor:pointer;min-height:210px;border-radius:25px;padding:14px 10px 12px;border:3px solid white;box-shadow:0 5px 0 #916174,0 0 0 2px #684756;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;font-weight:1000}.game-card:nth-child(1){background:#c9f0db}.game-card:nth-child(2){background:#ffe0a6}.game-card:nth-child(3){background:#dcd4ff}.game-card svg{width:88px;height:88px}.game-card strong{font-size:24px}.game-card small{font-size:14px;line-height:1.25;opacity:.72}.game-card:active{transform:translateY(4px)}
 
 /* Activity shell */
-.say-again{width:46px;height:46px;border-radius:16px;background:#d9f0ff;border:3px solid white;box-shadow:0 3px 0 #6a8fb0,0 0 0 2px #4d6276;font-size:21px;cursor:pointer;padding:0}.say-again:active{transform:translateY(3px)}.activity{position:absolute;inset:0;z-index:100;background:#aee3f8;display:flex;flex-direction:column}.activity-head{height:72px;padding:max(9px,env(safe-area-inset-top)) 12px 7px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;background:rgba(255,250,243,.96);border-bottom:4px solid #765164;box-shadow:0 4px 0 rgba(100,68,83,.15);z-index:4}.back-btn{width:51px;height:46px;border-radius:17px;background:#ffd8e6;border:3px solid white;box-shadow:0 3px 0 #956277,0 0 0 2px #684757;font-size:24px;font-weight:1000;cursor:pointer}.activity-title{text-align:center;font-size:clamp(21px,3.5vw,30px);font-weight:1000}.score-box{min-width:105px;height:46px;padding:0 10px;border-radius:16px;background:#fff2c0;border:3px solid white;box-shadow:0 3px 0 #aa7a55,0 0 0 2px #6c4e4a;display:flex;align-items:center;justify-content:center;gap:5px;font-size:20px;font-weight:1000}.game-area{position:relative;flex:1;overflow:hidden;touch-action:none}.game-message{position:absolute;z-index:20;left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;border-radius:18px;background:rgba(255,250,244,.96);border:3px solid white;box-shadow:0 3px 0 #8f6071,0 0 0 2px #674554;font-weight:1000;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none}.game-over{position:absolute;z-index:30;inset:0;background:rgba(64,44,58,.28);display:grid;place-items:center;padding:20px}.result-card{width:min(420px,90vw);background:#fff9f2;border:4px solid white;box-shadow:0 7px 0 #89596c,0 0 0 3px #614150;border-radius:28px;padding:22px;text-align:center}.result-card h2{font-size:32px;margin:0 0 6px}.result-card p{font-size:18px;margin:5px 0 16px}.result-card button{cursor:pointer;background:#bcebd1;border:3px solid white;box-shadow:0 4px 0 #7d6570,0 0 0 2px #604451;border-radius:18px;padding:11px 18px;font-weight:1000;font-size:18px}
+.stars.card,.score-box{position:relative}.day-jar{position:absolute;left:10px;right:10px;bottom:3px;height:6px;border-radius:4px;background:rgba(120,80,60,.18);overflow:hidden}.day-jar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ffd04f,#ff9a3c);transition:width .4s}.day-jar.full i{background:linear-gradient(90deg,#7bd389,#38b26a)}.say-again{width:46px;height:46px;border-radius:16px;background:#d9f0ff;border:3px solid white;box-shadow:0 3px 0 #6a8fb0,0 0 0 2px #4d6276;font-size:21px;cursor:pointer;padding:0}.say-again:active{transform:translateY(3px)}.activity{position:absolute;inset:0;z-index:100;background:#aee3f8;display:flex;flex-direction:column}.activity-head{height:72px;padding:max(9px,env(safe-area-inset-top)) 12px 7px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;background:rgba(255,250,243,.96);border-bottom:4px solid #765164;box-shadow:0 4px 0 rgba(100,68,83,.15);z-index:4}.back-btn{width:51px;height:46px;border-radius:17px;background:#ffd8e6;border:3px solid white;box-shadow:0 3px 0 #956277,0 0 0 2px #684757;font-size:24px;font-weight:1000;cursor:pointer}.activity-title{text-align:center;font-size:clamp(21px,3.5vw,30px);font-weight:1000}.score-box{min-width:105px;height:46px;padding:0 10px;border-radius:16px;background:#fff2c0;border:3px solid white;box-shadow:0 3px 0 #aa7a55,0 0 0 2px #6c4e4a;display:flex;align-items:center;justify-content:center;gap:5px;font-size:20px;font-weight:1000}.game-area{position:relative;flex:1;overflow:hidden;touch-action:none}.game-message{position:absolute;z-index:20;left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;border-radius:18px;background:rgba(255,250,244,.96);border:3px solid white;box-shadow:0 3px 0 #8f6071,0 0 0 2px #674554;font-weight:1000;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none}.game-over{position:absolute;z-index:30;inset:0;background:rgba(64,44,58,.28);display:grid;place-items:center;padding:20px}.result-card{width:min(420px,90vw);background:#fff9f2;border:4px solid white;box-shadow:0 7px 0 #89596c,0 0 0 3px #614150;border-radius:28px;padding:22px;text-align:center}.result-card h2{font-size:32px;margin:0 0 6px}.result-card p{font-size:18px;margin:5px 0 16px}.result-card button{cursor:pointer;background:#bcebd1;border:3px solid white;box-shadow:0 4px 0 #7d6570,0 0 0 2px #604451;border-radius:18px;padding:11px 18px;font-weight:1000;font-size:18px}
 
 /* Trail Ride */
 .dpad{position:absolute;right:16px;bottom:max(14px,env(safe-area-inset-bottom));z-index:16;width:152px;height:152px}.dpad button{position:absolute;width:54px;height:54px;border-radius:18px;background:rgba(255,250,243,.95);border:3px solid white;box-shadow:0 3px 0 #875a6b,0 0 0 2px #614452;font-size:25px;font-weight:1000;cursor:pointer}.dpad .up{left:49px;top:0}.dpad .down{left:49px;bottom:0}.dpad .left{left:0;top:49px}.dpad .right{right:0;top:49px}.dpad button:active{transform:translateY(3px);box-shadow:0 0 0 #875a6b,0 0 0 2px #614452}
@@ -279,6 +279,9 @@ button:focus-visible{outline:4px solid white;outline-offset:4px}
 .trick-bar{flex-wrap:wrap;justify-content:center;width:min(820px,98%);gap:8px}.tb-group{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.75);padding:4px 8px;border-radius:20px}.tb-group b{font:1000 11px system-ui,sans-serif;color:#5a3444;writing-mode:vertical-rl;transform:rotate(180deg)}
 .trick-btn{width:84px;height:88px}@media(max-width:620px){.trick-btn{width:62px;height:70px;font-size:10px;border-radius:16px}.trick-btn svg{width:40px;height:40px}.tb-group{padding:3px 5px}}
 </style>
+<link rel="stylesheet" href="online.css">
+<script src="firebase-config.js"></script>
+<script type="module" src="net.js"></script>
 </head>
 <body>
 <main class="app" id="app">
@@ -296,7 +299,7 @@ button:focus-visible{outline:4px solid white;outline-offset:4px}
     </div>
     <div class="nameplate card"><span class="heart">♥</span> <span id="ponyName">Buttercup</span> <span class="heart">♥</span></div>
     <div class="top-actions">
-      <div class="stars card" aria-label="Stars"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2Z" fill="#ffd04f" stroke="#8e603e" stroke-width="2.2"/></svg><span id="stars">12</span></div>
+      <div class="stars card" aria-label="Stars"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2Z" fill="#ffd04f" stroke="#8e603e" stroke-width="2.2"/></svg><span id="stars">12</span><span class="day-jar" aria-hidden="true"><i></i></span></div>
       <button class="goals-btn card" id="openGoals" aria-label="Goals and rewards"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="8" width="30" height="34" rx="6" fill="#fff4c9" stroke="#68483d" stroke-width="3"/><path d="M17 17h15M17 25h15M17 33h10" stroke="#f078aa" stroke-width="4" stroke-linecap="round"/><path d="m12 29 3 3 5-7" fill="none" stroke="#6bb37a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="sound-btn card" id="soundBtn" aria-label="Sound on or off">🎵</button>
       <button class="stable-btn card" id="openStable" aria-label="Choose a pony"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20 24 8l16 12v22H8Z" fill="#d98559" stroke="#68483d" stroke-width="3"/><path d="M15 42V25h18v17" fill="#754a37" stroke="#68483d" stroke-width="3"/><path d="M19 31h10M19 36h10" stroke="#edbd7f" stroke-width="2.5"/></svg></button>
@@ -394,7 +397,7 @@ button:focus-visible{outline:4px solid white;outline-offset:4px}
   </div>
 
   <section class="activity hidden" id="activity" aria-label="Pony game">
-    <header class="activity-head"><button class="back-btn" id="exitGame" aria-label="Back">‹</button><div class="activity-title" id="activityTitle">Trail Ride</div><button class="say-again" id="sayAgain" aria-label="Hear it again">🔊</button><div class="score-box"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="m16 3 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2Z" fill="#ffd04f" stroke="#8e603e" stroke-width="2.2"/></svg><span id="gameScore">0</span></div></header>
+    <header class="activity-head"><button class="back-btn" id="exitGame" aria-label="Back">‹</button><div class="activity-title" id="activityTitle">Trail Ride</div><button class="say-again" id="sayAgain" aria-label="Hear it again">🔊</button><div class="score-box"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="m16 3 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2Z" fill="#ffd04f" stroke="#8e603e" stroke-width="2.2"/></svg><span id="gameScore">0</span><span class="day-jar" aria-hidden="true"><i></i></span></div></header>
     <div class="game-area" id="gameArea"></div>
   </section>
 </main>
@@ -719,7 +722,7 @@ window.PonyAudio=(()=>{
   let sleeping=false,toastTimer,activeGame=null,gameCleanup=()=>{};
   const clamp=v=>Math.max(0,Math.min(100,v));
   const current=()=>save.ponies[save.current];
-  function persist(){current().last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+  function persist(){if(window.ppNoSave)return;current().last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}if(window.PonyOnline)PonyOnline.saved()}
   function localDay(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
   function localWeek(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return localDay(x)}
   function today(){const k=localDay();if(!save.goals.days[k])save.goals.days[k]={week:localWeek(),actions:{visit:true},claimed:false,timeBonuses:{}};save.goals.days[k].actions=save.goals.days[k].actions||{};save.goals.days[k].actions.visit=true;save.goals.days[k].week=localWeek();return save.goals.days[k]}
@@ -856,10 +859,10 @@ window.PonyAudio=(()=>{
   function toolIcon(key){const t=TOOLS[key];return t.svg?`<svg viewBox="-28 -28 56 56" aria-hidden="true">${t.svg}</svg>`:`<span class="tool-emoji">${t.icon}</span>`}
   // ---- a pony picture with its outfit baked in, for the canvas games ----
   const spriteCache={};
-  function ponySprite(pk){const sig=JSON.stringify(save.outfits[pk]||{});const c=spriteCache[pk];if(c&&c.sig===sig)return c.cv;
-    const cv=c?c.cv:document.createElement('canvas');cv.width=520;cv.height=420;const g=cv.getContext('2d');spriteCache[pk]={sig,cv};
-    const base=new Image(),parts=outfitSVG(pk,true),U=new Image(),O=new Image(),HI=new Image();let bOk=false,uOk=!parts.under,oOk=!parts.over,hOk=!parts.under;
-    const paint=()=>{if(spriteCache[pk].sig!==sig||!bOk)return;g.clearRect(0,0,520,420);g.drawImage(base,0,0,520,420);if(parts.under&&uOk&&hOk){g.drawImage(U,0,0,520,420);g.drawImage(HI,0,0,520,420)}if(parts.over&&oOk)g.drawImage(O,0,0,520,420)};
+  function ponySprite(pk,outfit){const sig=JSON.stringify(outfit||save.outfits[pk]||{});const ck=outfit?pk+'|'+sig:pk;const c=spriteCache[ck];if(c&&c.sig===sig)return c.cv;
+    const cv=c?c.cv:document.createElement('canvas');cv.width=520;cv.height=420;const g=cv.getContext('2d');spriteCache[ck]={sig,cv};
+    const base=new Image(),parts=outfitSVG(pk,true,outfit),U=new Image(),O=new Image(),HI=new Image();let bOk=false,uOk=!parts.under,oOk=!parts.over,hOk=!parts.under;
+    const paint=()=>{if(spriteCache[ck].sig!==sig||!bOk)return;g.clearRect(0,0,520,420);g.drawImage(base,0,0,520,420);if(parts.under&&uOk&&hOk){g.drawImage(U,0,0,520,420);g.drawImage(HI,0,0,520,420)}if(parts.over&&oOk)g.drawImage(O,0,0,520,420)};
     base.onload=()=>{bOk=true;paint()};base.src=PONIES[pk].file;const url=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);if(parts.under){U.onload=()=>{uOk=true;paint()};U.src=url(parts.under);HI.onload=()=>{hOk=true;paint()};HI.src=HAIR(pk)}if(parts.over){O.onload=()=>{oOk=true;paint()};O.src=url(parts.over)}
     return cv}
   // ---- home screen layer ----
@@ -902,14 +905,14 @@ window.PonyAudio=(()=>{
   function weekStats(){const wk=localWeek();const days=Object.values(save.goals.days).filter(d=>d.week===wk);return{visits:days.filter(d=>d.actions&&d.actions.visit).length,chests:days.filter(d=>d.claimed).length}}
   let goalPopTimer;
   function goalMessage(text){clearTimeout(goalPopTimer);goalPop.textContent=text;PonyAudio.sfx('chime');goalPop.classList.add('show');goalPopTimer=setTimeout(()=>goalPop.classList.remove('show'),1800)}
-  function evaluateGoals(){const d=today(),w=thisWeek();let msg='';if(dailyDone(d)&&!d.claimed){d.claimed=true;save.stars+=8;save.totalDailyChests++;msg='Daily goal chest: +8 stars'}
-    const ws=weekStats();const allGames=!!(w.actions.ride&&w.actions.run&&w.actions.maze);if(ws.visits>=4&&ws.chests>=3&&allGames&&!w.claimed){w.claimed=true;save.stars+=25;save.totalWeeklyChests++;msg=(msg?msg+' | ':'')+'Weekly treasure: +25 stars'}
+  function evaluateGoals(){const d=today(),w=thisWeek();let msg='';if(dailyDone(d)&&!d.claimed){d.claimed=true;earn(8);save.totalDailyChests++;msg='Daily goal chest: +8 stars'}
+    const ws=weekStats();const allGames=!!(w.actions.ride&&w.actions.run&&w.actions.maze);if(ws.visits>=4&&ws.chests>=3&&allGames&&!w.claimed){w.claimed=true;earn(25);save.totalWeeklyChests++;msg=(msg?msg+' | ':'')+'Weekly treasure: +25 stars'}
     if(msg){particles('star',12);goalMessage(msg)}persist();renderGoals();}
-  function recordAction(action){const d=today(),w=thisWeek();d.actions[action]=true;if(['ride','run','maze'].includes(action))w.actions[action]=true;const tg=currentTimeGoal();if(action===tg.action&&!d.timeBonuses[tg.key]){d.timeBonuses[tg.key]=true;save.stars+=2;goalMessage(tg.title+': +2 stars')}evaluateGoals();}
+  function recordAction(action){const d=today(),w=thisWeek();d.actions[action]=true;if(['ride','run','maze'].includes(action))w.actions[action]=true;const tg=currentTimeGoal();if(action===tg.action&&!d.timeBonuses[tg.key]){d.timeBonuses[tg.key]=true;if(earn(2))goalMessage(tg.title+': +2 stars')}evaluateGoals();}
   function goalRow(done,title,desc,reward,progress=''){return `<div class="goal-row ${done?'done':''}"><div class="goal-check">${done?'✓':''}</div><div class="goal-text"><strong>${title}</strong><small>${desc}</small>${progress}</div><div class="goal-reward">${reward}</div></div>`}
   function renderGoals(){const d=today(),w=thisWeek(),ws=weekStats(),tg=currentTimeGoal();const care=!!(d.actions.feed&&d.actions.brush),friend=!!d.actions.pet,adventure=!!d.actions.play;$('#dailyGoals').innerHTML=goalRow(care,'Care Time','Feed and brush your pony.','1/3')+goalRow(friend,'Best Friends','Give your pony a pet.','2/3')+goalRow(adventure,'Adventure','Finish any pony game.','3/3');const td=!!d.timeBonuses[tg.key];$('#timeGoal').innerHTML=`${td?'✓ ':''}<strong>${tg.title}</strong><small>${tg.text} ${td?'Bonus earned.':'Bonus: 2 stars.'}</small>`;const allGames=!!(w.actions.ride&&w.actions.run&&w.actions.maze);$('#weeklyGoals').innerHTML=goalRow(ws.visits>=4,'Visit 4 Days',`${Math.min(ws.visits,4)} of 4 days this week.`,'Weekly')+goalRow(ws.chests>=3,'3 Great Care Days',`${Math.min(ws.chests,3)} of 3 daily chests.`,'Weekly')+goalRow(allGames,'Try Every Adventure',`${Number(!!w.actions.ride)+Number(!!w.actions.run)+Number(!!w.actions.maze)} of 3 games.`,'Weekly')}
   function renderHomeGoals(){const d=today();const care=!!(d.actions.feed&&d.actions.brush),friend=!!d.actions.pet,adventure=!!d.actions.play;const a=$('#homeCare'),b=$('#homeFriend'),c=$('#homeAdventure');if(a)a.classList.toggle('done',care);if(b)b.classList.toggle('done',friend);if(c)c.classList.toggle('done',adventure);}
-  function render(){const meta=PONIES[save.current],p=current();renderHomeGoals();pony.src=meta.file;pony.alt=meta.alt;avatar.src=meta.file;ponyName.textContent=meta.name;stars.textContent=Math.floor(save.stars);happy.style.width=clamp(p.happy)+'%';food.style.width=clamp(p.food)+'%';energy.style.width=clamp(p.energy)+'%';$('#playPonyName').textContent=meta.name;renderAccessory();persist();}
+  function render(){const meta=PONIES[save.current],p=current();renderHomeGoals();pony.src=meta.file;pony.alt=meta.alt;avatar.src=meta.file;ponyName.textContent=meta.name;stars.textContent=Math.floor(save.stars);jar();happy.style.width=clamp(p.happy)+'%';food.style.width=clamp(p.food)+'%';energy.style.width=clamp(p.energy)+'%';$('#playPonyName').textContent=meta.name;renderAccessory();persist();}
   // ===== Read-aloud voice (Judy can't read yet) =====
   const Voice=(()=>{const ss=window.speechSynthesis;let vo=null,last='',lastT=0,lastHint='';
     const pick=()=>{if(!ss)return;const vs=ss.getVoices().filter(v=>/^en/i.test(v.lang));vo=vs.find(v=>/Samantha|Google US English|Aria|Jenny|Ava|Allison|Susan|Zira/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null};
@@ -928,7 +931,15 @@ window.PonyAudio=(()=>{
   function particles(kind='heart',count=7,target=pony){const r=target.getBoundingClientRect();for(let i=0;i<count;i++){const el=document.createElement('span');el.className='particle';el.textContent=kind==='star'?'★':'♥';el.style.color=kind==='star'?['#ffd04e','#fff0a1','#f8b642'][i%3]:['#f45f9d','#ff8db9','#ffb0cf'][i%3];el.style.left=(r.left+r.width*(.22+Math.random()*.56))+'px';el.style.top=(r.top+r.height*(.25+Math.random()*.45))+'px';el.style.animationDelay=(Math.random()*.12)+'s';fx.appendChild(el);setTimeout(()=>el.remove(),1150);}}
   function anim(cls,ms=720){[pony,accessoryLayer].forEach(el=>{el.classList.remove('hop','wiggle');void el.offsetWidth;el.classList.add(cls)});setTimeout(()=>{pony.classList.remove(cls);accessoryLayer.classList.remove(cls)},ms)}
   function wake(){if(!sleeping)return;sleeping=false;app.classList.remove('night');pony.classList.remove('sleepy');accessoryLayer.classList.remove('sleepy');say('Good morning!','♥');PonyAudio.sfx('wake');PonyAudio.setScene('home')}
-  function reward(n,label){save.stars+=n;current().happy=clamp(current().happy+Math.min(12,n));particles('star',Math.min(12,4+n));render();if(label)say(label,'★')}
+  // ===== Daily star cap: stars earned per day stop at the price of the cheapest bonus item =====
+  let DAY_CAP=0;const dayCap=()=>DAY_CAP||(DAY_CAP=Math.min(...[ITEMS,TOOLS].flatMap(o=>Object.values(o)).concat(Object.values(RGEAR).flatMap(o=>Object.values(o))).map(x=>x&&x.price).filter(p=>p>0)));
+  function earnToday(){const k=localDay();if(!save.earn||save.earn.day!==k)save.earn={day:k,n:0,told:false};return save.earn}
+  function earnLeft(){return Math.max(0,dayCap()-earnToday().n)}
+  function jar(){const e=earnToday(),f=Math.min(1,e.n/dayCap());document.querySelectorAll('.day-jar').forEach(j=>{j.querySelector('i').style.width=(f*100)+'%';j.classList.toggle('full',f>=1);j.parentElement.title=`Today: ${e.n} / ${dayCap()} stars`})}
+  function earn(n){n=Math.max(0,Math.round(n));const e=earnToday(),g=Math.min(n,earnLeft());e.n+=g;save.stars+=g;
+    if(g<n&&!e.told){e.told=true;setTimeout(()=>{goalMessage('Star jar is full today! Come back tomorrow for more stars.');Voice.say('Your star jar is full today! Come back tomorrow for more stars.',{queue:true})},900)}
+    jar();return g}
+  function reward(n,label){earn(n);current().happy=clamp(current().happy+Math.min(12,n));particles('star',Math.min(12,4+n));render();if(label)say(label,'★')}
 
   // Pony chooser
   const ponyGrid=$('#ponyGrid');
@@ -945,13 +956,13 @@ window.PonyAudio=(()=>{
   $$('.scrim').forEach(s=>s.addEventListener('pointerdown',e=>{if(e.target===s){PonyAudio.sfx('close');s.classList.add('hidden')}}));
 
   // Care
-  $('#feed').addEventListener('click',()=>{wake();const p=current();p.food=clamp(p.food+18);p.happy=clamp(p.happy+3);save.stars+=1;anim('hop');particles('heart',5);say('Yum!','♥');PonyAudio.sfx('feed');recordAction('feed');render()});
-  $('#pet').addEventListener('click',()=>{wake();const p=current();p.happy=clamp(p.happy+12);save.stars+=1;anim('hop');particles('heart',9);say('So happy!','♥');PonyAudio.sfx('pet');recordAction('pet');render()});
+  $('#feed').addEventListener('click',()=>{wake();const p=current();p.food=clamp(p.food+18);p.happy=clamp(p.happy+3);earn(1);anim('hop');particles('heart',5);say('Yum!','♥');PonyAudio.sfx('feed');recordAction('feed');render()});
+  $('#pet').addEventListener('click',()=>{wake();const p=current();p.happy=clamp(p.happy+12);earn(1);anim('hop');particles('heart',9);say('So happy!','♥');PonyAudio.sfx('pet');recordAction('pet');render()});
   $('#sleep').addEventListener('click',()=>{if(sleeping){wake();render();return}sleeping=true;app.classList.add('night');pony.classList.add('sleepy');accessoryLayer.classList.add('sleepy');current().energy=clamp(current().energy+22);say('Night night','Zz');PonyAudio.sfx('sleep');PonyAudio.setScene('night');for(let i=0;i<3;i++)setTimeout(()=>{const z=document.createElement('span');z.className='zzz';z.textContent='Z';z.style.left=(58+i*4)+'%';z.style.top=(35-i*3)+'%';fx.appendChild(z);setTimeout(()=>z.remove(),1700)},i*280);recordAction('sleep');render()});
 
   // Interactive brushing
   const brushMode=$('#brushMode'),brushTool=$('#brushTool'),brushFill=$('#brushFill');let brushing=false,brushAmount=0,lastBrush=0;
-  function endBrush(completed=false){if(!brushing)return;brushing=false;brushMode.classList.add('hidden');brushFill.style.width='0';if(completed){current().happy=clamp(current().happy+12);save.stars+=2;anim('wiggle',1000);particles('star',11);say('All shiny!','★');PonyAudio.sfx('shiny');recordAction('brush');render()}}
+  function endBrush(completed=false){if(!brushing)return;brushing=false;brushMode.classList.add('hidden');brushFill.style.width='0';if(completed){current().happy=clamp(current().happy+12);earn(2);anim('wiggle',1000);particles('star',11);say('All shiny!','★');PonyAudio.sfx('shiny');recordAction('brush');render()}}
   $('#brush').addEventListener('click',()=>{wake();brushing=true;brushAmount=0;lastBrush=0;brushFill.style.width='0';brushMode.classList.remove('hidden');PonyAudio.sfx('pop')});
   $('#brushCancel').addEventListener('click',()=>endBrush(false));
   brushMode.addEventListener('pointermove',e=>{if(!brushing)return;brushTool.style.left=e.clientX+'px';brushTool.style.top=e.clientY+'px';const r=pony.getBoundingClientRect();const inside=e.clientX>r.left+r.width*.18&&e.clientX<r.right-r.width*.15&&e.clientY>r.top+r.height*.18&&e.clientY<r.bottom-r.height*.05;const t=performance.now();if(inside&&t-lastBrush>45){lastBrush=t;brushAmount=Math.min(100,brushAmount+3.2);PonyAudio.sfx('brush',140);brushFill.style.width=brushAmount+'%';if(Math.random()<.3)particles('star',1,pony);if(brushAmount>=100)endBrush(true)}});
@@ -962,8 +973,9 @@ window.PonyAudio=(()=>{
   $$('.game-card').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.game;$('#playModal').classList.add('hidden');startGame(g)}));
   $('#exitGame').addEventListener('click',()=>{Voice.stop();closeGame()});$('#sayAgain').addEventListener('click',()=>Voice.again());
   function closeGame(){gameCleanup();gameCleanup=()=>{};activeGame=null;activity.classList.add('hidden');gameArea.innerHTML='';PonyAudio.setScene(sleeping?'night':'home');render()}
-  function startGame(type){gameCleanup();gameArea.innerHTML='';activeGame=type;activity.classList.remove('hidden');gameScore.textContent='0';PonyAudio.setScene(type);if(type==='ranch')startRanch();if(type==='rodeo')startRodeo();if(type==='barn')startBarn();if(type==='ride')startRide();if(type==='run')startRun();if(type==='maze')startMaze()}
-  function finishGame(title,text,starsEarned,replay,extra=[]){Voice.say(title+'. '+text+'. You got '+starsEarned+' stars!');save.stars+=starsEarned;current().happy=clamp(current().happy+8);recordAction('play');if(activeGame)recordAction(activeGame);persist();PonyAudio.fanfare();const over=document.createElement('div');over.className='game-over';over.innerHTML=`<div class="result-card"><h2>${title}</h2><p>${text}</p><p><strong>+${starsEarned} stars</strong></p><div class="btn-row"><button type="button">Play again</button>${extra.map(()=>'<button type="button" class="alt"></button>').join('')}</div></div>`;gameArea.appendChild(over);const bs=over.querySelectorAll('button');bs[0].addEventListener('click',replay);extra.forEach((x,i)=>{bs[i+1].textContent=x.label;bs[i+1].addEventListener('click',x.fn)});}
+  function startGame(type){gameCleanup();gameArea.innerHTML='';activeGame=type;activity.classList.remove('hidden');gameScore.textContent='0';PonyAudio.setScene(type);if(type==='ranch')startRanch();if(type==='rodeo')startRodeo();if(type==='barn')startBarn();if(type==='ride')startRide();if(type==='run')startRun();if(type==='maze')startMaze();if(EXTRA_GAMES[type])EXTRA_GAMES[type]()}
+  const EXTRA_GAMES={};
+  function finishGame(title,text,starsEarned,replay,extra=[]){const asked=starsEarned;starsEarned=earn(starsEarned);Voice.say(title+'. '+text+'. '+(starsEarned?'You got '+starsEarned+' stars!':asked?'Your star jar is full today.':''));current().happy=clamp(current().happy+8);recordAction('play');if(activeGame)recordAction(activeGame);persist();PonyAudio.fanfare();const over=document.createElement('div');over.className='game-over';over.innerHTML=`<div class="result-card"><h2>${title}</h2><p>${text}</p><p><strong>${starsEarned||!asked?'+'+starsEarned+' stars':'Star jar full today ✓'}</strong></p><div class="btn-row"><button type="button">Play again</button>${extra.map(()=>'<button type="button" class="alt"></button>').join('')}</div></div>`;gameArea.appendChild(over);const bs=over.querySelectorAll('button');bs[0].addEventListener('click',replay);extra.forEach((x,i)=>{bs[i+1].textContent=x.label;bs[i+1].addEventListener('click',x.fn)});}
 
   // ===== Riders: a cast of people with looks + outfits, drawn on the pony in any pose =====
   const SKINS=['#ffe3cc','#f6cda6','#e5b088','#c88c5c','#a56a3e','#774726'];
@@ -1408,7 +1420,7 @@ window.PonyAudio=(()=>{
       if(cfg.drawScreen){cx.setTransform(st.dpr,0,0,st.dpr,0,0);cfg.drawScreen(cx,api,dt)}
       if(frame%4===0)drawMinimap();
     }
-    function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!stopped){update(dt);draw(dt)}if(!stopped)raf=requestAnimationFrame(loop)}
+    function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!stopped&&!api.paused){update(dt);draw(dt)}if(!stopped)raf=requestAnimationFrame(loop)}
     raf=requestAnimationFrame(loop);
     api.stop=()=>{stopped=true};
     api.destroy=()=>{stopped=true;cancelAnimationFrame(raf);st.stop();clearTimeout(banner._t);timers.forEach(clearTimeout);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};
@@ -1589,7 +1601,7 @@ window.PonyAudio=(()=>{
       // barn door
       if(!entered&&Math.abs(P.x-DOOR.x)<60&&P.y<DOOR.y+40){entered=true;api.stopMoving();P.frozen=true;PonyAudio.sfx('door');fadeTo(()=>startBarn())}
       // horseshoes
-      R.spots.forEach((p,i)=>{if(R.found.includes(i))return;if(Math.hypot(p.x-P.x,p.y-P.y)<60){R.found.push(i);save.stars+=2;P.boost=8;PonyAudio.sfx('shiny');PonyAudio.sfx('whoosh');api.burst(p.x,p.y-30,18,['#ffd24e','#fff3a6','#ffb34e']);api.pop(p.x,p.y-70,'+2 ★  Lucky Gallop!','#d98a1e');api.showBanner('⚡ Lucky Gallop! ⚡',1400);syncShoes();if(R.found.length===5){save.stars+=5;R.next=Date.now()+180000;api.later(()=>{api.showBanner(shoeSVG('got').repeat(5)+' <small>+5 ★</small>',2400);PonyAudio.fanfare()},1500)}persist()}});
+      R.spots.forEach((p,i)=>{if(R.found.includes(i))return;if(Math.hypot(p.x-P.x,p.y-P.y)<60){R.found.push(i);const g2=earn(2);P.boost=8;PonyAudio.sfx('shiny');PonyAudio.sfx('whoosh');api.burst(p.x,p.y-30,18,['#ffd24e','#fff3a6','#ffb34e']);api.pop(p.x,p.y-70,(g2?'+2 ★  ':'')+'Lucky Gallop!','#d98a1e');api.showBanner('⚡ Lucky Gallop! ⚡',1400);syncShoes();if(R.found.length===5){earn(5);R.next=Date.now()+180000;api.later(()=>{api.showBanner(shoeSVG('got').repeat(5)+' <small>+5 ★</small>',2400);PonyAudio.fanfare()},1500)}persist()}});
       if(R.found.length>=5&&R.next){const left=Math.max(0,Math.ceil((R.next-Date.now())/1000));tmr.textContent=left?`New in ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'';if(!left){R.found=[];R.next=0;const ns=api.pick(5,300,(x,y)=>!api.isWater(x,y)&&!(x>1440&&x<2060&&y>870&&y<1370)&&Math.hypot(x-P.x,y-P.y)>250);R.spots.forEach((sp,i)=>{if(ns[i]){sp.x=Math.round(ns[i].x);sp.y=Math.round(ns[i].y)}});syncShoes();api.showBanner(shoeSVG('got')+' New lucky horseshoes!',2200);PonyAudio.sfx('chime');persist()}}else tmr.textContent='';
       // apple tree
       tree.cool-=dt;tree.shake=Math.max(0,tree.shake-dt);
@@ -2137,7 +2149,15 @@ window.PonyAudio=(()=>{
   setInterval(()=>{const p=current();if(sleeping)p.energy=clamp(p.energy+.65);else{p.food=clamp(p.food-.05);p.energy=clamp(p.energy-.035)}render()},20000);
   const soundBtn=$('#soundBtn'),SOUND_UI={all:['🎵','Music on'],sfx:['🔔','Sounds only'],off:['🔇','Quiet']};function syncSound(){const [icon,label]=SOUND_UI[PonyAudio.mode];soundBtn.textContent=icon;soundBtn.classList.toggle('muted',PonyAudio.mode!=='all');soundBtn.setAttribute('aria-label','Sound: '+label)}soundBtn.addEventListener('click',()=>{const m=PonyAudio.cycleMode();syncSound();PonyAudio.sfx('pop');say(SOUND_UI[m][1],SOUND_UI[m][0])});syncSound();
   window.addEventListener('pagehide',persist);syncPonyCards();render();
+  // ===== Kit for the online add-ons (online.js, park.js) =====
+  window.PonyKit={get save(){return save},KEY,persist,render,Voice,hint,say,goalMessage,earn,earnLeft,dayCap,localDay,clamp,current,
+    startGame,closeGame,registerGame:(k,fn)=>{EXTRA_GAMES[k]=fn},setCleanup:f=>{gameCleanup=f},get activeGame(){return activeGame},gameArea,activityTitle,gameScore,
+    createWorld,makeStage,ponySprite,drawPony,PONIES,PONY_CROP,burst,drawParticles,drawPops,wShadow,wEmoji,wBubble,drawStar,starPath,rnd,rrect,sideStage,sideArena,drawSpr,countdown,hudText,crowdPerson,
+    drawCritter,DRAW,fadeTo,drawSparkles,sparkly,drawCarrot,drawChest,riderSprite,PonyAudio,$,$$};
+  window.dispatchEvent(new Event('ponykit'));
 })();
 </script>
+<script src="online.js"></script>
+<script src="park.js"></script>
 </body>
 </html>

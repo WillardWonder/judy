@@ -5,6 +5,7 @@ A tiny, touch-first pony toy designed for a young child who is still learning to
 ## What it does
 
 - Read-aloud voice for pre-readers: instructions, quest goals, counting, menu names and results are spoken (the 🔊 button repeats the last instruction; Quiet mode turns it off)
+- Pony Park online play with friends: co-op missions, horse races, emotes, chat and voice (see Online play below)
 - Six big pony faces to tap and switch horses
 - One large animated pony on screen
 - Four picture actions: apple, brush, ride, and dress up
@@ -20,6 +21,24 @@ A tiny, touch-first pony toy designed for a young child who is still learning to
 - Progress saved automatically with localStorage
 - Export/import backup hidden in grown-up settings
 - No database, login, framework, or build step
+
+## Online play (accounts, friends, Pony Park)
+
+Files: `net.js` (network layer), `online.js` (sign-in, cloud save, friends, invites), `park.js` (Pony Park, missions, races, voice chat), `online.css`, `vendor/firebase.js` (Firebase JS SDK 13.4, bundled), `firebase-config.js`, `database.rules.json`.
+
+- **Accounts:** name + 6-digit PIN with a big number pad. Under the hood it's a Firebase email/password account whose "email" is made from the name, so no real email is needed. Each player's ponies, stars, outfits and riders save to their account and load on any device. A device remembers recent players so kids just tap their name and type the PIN. The first player made on a device can keep that device's existing ponies and stars.
+- **Daily star cap:** stars earned per day stop at the price of the cheapest bonus item (30 ★). The yellow bar under the star counter fills up; games stay unlimited.
+- **Friends:** each player gets a 6-character friend code. Typing a friend's code makes you friends both ways. The 👫 button on the home screen shows who's online, with Join and Invite buttons.
+- **Pony Park:** a shared map where friends ride around together. Tap emotes or quick phrases, type chat (read aloud for pre-readers), or turn on the 🎤 for voice chat (WebRTC audio, peer to peer). The mission board starts co-op missions: Apple Picking, Lost Ducklings, Star Shower and Rainbow Gates. The race track starts a 4-lane horse race (empty lanes get computer ponies).
+
+### Setup (one time)
+1. In the Firebase console make a project, then enable **Authentication → Email/Password** and add `willardwonder.github.io` under **Authentication → Settings → Authorized domains**.
+2. Create a **Realtime Database** (locked mode), open its **Rules** tab, paste in `database.rules.json` and publish.
+3. Register a Web app and paste its `firebaseConfig` into `firebase-config.js`.
+
+With `firebase-config.js` left as `null`, the game plays offline on one device as before.
+
+Notes: progress is checked in the browser, so a determined grown-up with dev tools could cheat stars; the rules keep players' saves private and limit the park to friends. Voice chat uses free public STUN servers only, so a few strict networks (some school or work Wi-Fi) may not connect audio. A forgotten PIN can't be reset by email; delete the player in Firebase Authentication and make a new one.
 
 ## GitHub Pages
 
