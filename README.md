@@ -4,7 +4,7 @@ A tiny, touch-first pony toy designed for a young child who is still learning to
 
 ## What it does
 
-- Read-aloud voice for pre-readers: instructions, quest goals, counting, menu names and results are spoken (the 🔊 button repeats the last instruction; Quiet mode turns it off)
+- Read-aloud voice for pre-readers (currently switched off; set `VOICE_ON=true` in index.html to bring it back)
 - Pony Park online play with friends: co-op missions, horse races, emotes, chat and voice (see Online play below)
 - Six big pony faces to tap and switch horses
 - One large animated pony on screen
