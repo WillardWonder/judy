@@ -1891,8 +1891,8 @@ window.PonyAudio=(()=>{
       if(extra)extra(b);A.bg=bg;cam(0,true)};
     function cam(dt,snap,P){const vw=st.w/st.k,vh=st.h/st.k,p=P||A.focus||{x:W/2,y:H/2};const tx=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,p.x)),ty=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,p.y-40));if(snap){A.cam.x=tx;A.cam.y=ty}else{const f=Math.min(1,dt*5);A.cam.x+=(tx-A.cam.x)*f;A.cam.y+=(ty-A.cam.y)*f}st.ox=st.w/2-A.cam.x*st.k;st.oy=st.h/2-A.cam.y*st.k}
     A.camera=cam;st.onresize();return A}
-  function steerInput(st,keysOut){const inp={target:null,keys:new Set()};let down=false;
-    const pd=e=>{e.preventDefault();down=true;try{st.cv.setPointerCapture(e.pointerId)}catch(_){}inp.target=st.toWorld(e)},pm=e=>{if(down)inp.target=st.toWorld(e)},pu=()=>{down=false;inp.target=null};
+  function steerInput(st,keysOut){let down=false,sp=null;const inp={keys:new Set(),get target(){return down&&sp?st.toWorld(sp):null}};
+    const pd=e=>{e.preventDefault();down=true;try{st.cv.setPointerCapture(e.pointerId)}catch(_){}sp={clientX:e.clientX,clientY:e.clientY}},pm=e=>{if(down)sp={clientX:e.clientX,clientY:e.clientY}},pu=()=>{down=false;sp=null};
     st.cv.addEventListener('pointerdown',pd);st.cv.addEventListener('pointermove',pm);st.cv.addEventListener('pointerup',pu);st.cv.addEventListener('pointercancel',pu);
     const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};const kd=e=>{const k=KM[e.key];if(k){e.preventDefault();inp.keys.add(k)}},ku=e=>{const k=KM[e.key];if(k)inp.keys.delete(k)};
     window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);inp.off=()=>{window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};return inp}
@@ -1909,6 +1909,7 @@ window.PonyAudio=(()=>{
   function evBarrel(ev){
     const W=1400,H=1100,pk=rodeoHorse;preload(pk,save.rider,['sit','ride','cheer']);
     const A=topArena(W,H,b=>{b.setLineDash([16,12]);b.strokeStyle='#fff';b.lineWidth=6;b.beginPath();b.moveTo(560,930);b.lineTo(840,930);b.stroke();b.setLineDash([]);[560,840].forEach(x=>{b.fillStyle='#5a3444';b.fillRect(x-6,890,12,46);b.fillStyle='#ff4f6a';b.beginPath();b.arc(x,888,9,0,7);b.fill()})}),st=A.st,cx=st.cx;
+    const LOOP=Math.PI*1.3; // ~235°: one trip around the barrel counts
     const BAR=[{x:470,y:650},{x:930,y:650},{x:700,y:330}].map(b=>Object.assign(b,{r:32,sweep:0,last:null,done:false,down:false,wob:0}));
     const P={x:700,y:1010,ang:-Math.PI/2,v:0,face:1,turn:0};A.focus=P;
     const inp=steerInput(st),parts=[],pops=[];let state='ready',t=0,pen=0,cur=0,timing=false,raf,last=performance.now(),stopped=false,alive=true,time=0,cheer=.2,dustT=0;
@@ -1917,8 +1918,8 @@ window.PonyAudio=(()=>{
       if(state==='go'||state==='home'){steerPony(P,inp,dt,430,[100,1300,200,1050]);if(timing)t+=dt}
       if(!timing&&state!=='ready'&&P.y<930){timing=true;PonyAudio.sfx('whoosh')}
       BAR.forEach(b=>{b.wob=Math.max(0,b.wob-dt);const d=Math.hypot(P.x-b.x,P.y-b.y),min=b.r+30;if(d<min&&!b.down){const nx=(P.x-b.x)/d,ny=(P.y-b.y)/d;P.x=b.x+nx*min;P.y=b.y+ny*min;if(P.v>230){b.down=true;b.ang=Math.atan2(ny,nx);pen+=5;PonyAudio.sfx('thud');pops.push({x:b.x,y:b.y-70,txt:'+5 seconds',life:1.4,c:'#d9435a'});cheer=.1}else{b.wob=.6;P.v*=.6;PonyAudio.sfx('bump',300)}}});
-      if(state==='go'&&cur<3){const b=BAR[cur],d=Math.hypot(P.x-b.x,P.y-b.y);if(d<250&&timing){const a=Math.atan2(P.y-b.y,P.x-b.x);if(b.last!==null){let da=a-b.last;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;b.sweep+=da}b.last=a;
-          if(Math.abs(b.sweep)>=Math.PI*1.85){b.done=true;cur++;PonyAudio.sfx('chime');burst(parts,b.x,b.y-50,16);pops.push({x:b.x,y:b.y-80,txt:cur<3?'Great turn!':'Run home!',life:1.3,c:'#3f9c4f'});cheer=.8;if(cur===3)state='home'}}else b.last=null}
+      if(state==='go'&&cur<3){const b=BAR[cur],d=Math.hypot(P.x-b.x,P.y-b.y);if(d<300&&timing){const a=Math.atan2(P.y-b.y,P.x-b.x);if(b.last!==null){let da=a-b.last;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;b.sweep+=da}b.last=a;
+          if(Math.abs(b.sweep)>=LOOP){b.done=true;cur++;PonyAudio.sfx('chime');burst(parts,b.x,b.y-50,16);pops.push({x:b.x,y:b.y-80,txt:cur<3?'Great turn!':'Run home!',life:1.3,c:'#3f9c4f'});cheer=.8;if(cur===3)state='home'}}else b.last=null}
       if(state==='home'&&P.y>935){state='done';const total=t+pen;const ribbon=total<=20?'gold':total<=28?'silver':'bronze';const stars={gold:15,silver:10,bronze:6}[ribbon];cheer=1;burst(parts,P.x,P.y-60,30,RAINBOW);
         setTimeout(()=>{if(alive)rodeoFinish(ev,+total.toFixed(1),ribbon,stars,'Barrel Racing',`Your time: <b>${total.toFixed(1)} seconds</b>${pen?` (with +${pen}s for knocked barrels)`:''}`)},900)}
       if(state==='done')P.v=Math.max(0,P.v-900*dt),P.x+=Math.cos(P.ang)*P.v*dt,P.y=Math.min(1050,P.y+Math.sin(P.ang)*P.v*dt);
@@ -1929,7 +1930,7 @@ window.PonyAudio=(()=>{
       wShadow(cx,x,y+4,40,12);cx.save();cx.translate(x,y);cx.rotate(wob);cx.fillStyle='#3f7fd0';cx.strokeStyle='#23426e';cx.lineWidth=4;cx.beginPath();cx.moveTo(-30,0);cx.lineTo(-30,-58);cx.ellipse(0,-58,30,10,0,Math.PI,0);cx.lineTo(30,0);cx.ellipse(0,0,30,10,0,0,Math.PI);cx.closePath();cx.fill();cx.stroke();
       cx.fillStyle='#fff';[-44,-16].forEach(yy=>{cx.beginPath();cx.ellipse(0,yy,30,9,0,0,Math.PI);cx.lineTo(-30,yy-6);cx.ellipse(0,yy-6,30,9,0,Math.PI,0,true);cx.closePath();cx.fill()});cx.fillStyle='#6aa6f0';cx.beginPath();cx.ellipse(0,-58,27,8,0,0,7);cx.fill();cx.stroke();cx.restore()}
     function draw(dt){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#8fcf6e';cx.fillRect(0,0,st.cv.width,st.cv.height);st.begin();if(A.bg)cx.drawImage(A.bg,0,0,W,H);
-      if(state!=='ready'&&cur<3){const b=BAR[cur],fr=Math.min(1,Math.abs(b.sweep)/(Math.PI*1.85));cx.save();cx.setLineDash([14,12]);cx.lineDashOffset=-time*40;cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=5;cx.beginPath();cx.ellipse(b.x,b.y,120,90,0,0,7);cx.stroke();cx.setLineDash([]);if(fr>0){cx.strokeStyle='#ffcf3f';cx.lineWidth=9;cx.beginPath();cx.ellipse(b.x,b.y,120,90,0,-Math.PI/2,-Math.PI/2+fr*Math.PI*2*(b.sweep<0?-1:1),b.sweep<0);cx.stroke()}cx.restore();
+      if(state!=='ready'&&cur<3){const b=BAR[cur],fr=Math.min(1,Math.abs(b.sweep)/LOOP);cx.save();cx.setLineDash([14,12]);cx.lineDashOffset=-time*40;cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=5;cx.beginPath();cx.ellipse(b.x,b.y,120,90,0,0,7);cx.stroke();cx.setLineDash([]);if(fr>0){cx.strokeStyle='#ffcf3f';cx.lineWidth=9;cx.beginPath();cx.ellipse(b.x,b.y,120,90,0,-Math.PI/2,-Math.PI/2+fr*Math.PI*2*(b.sweep<0?-1:1),b.sweep<0);cx.stroke()}cx.restore();
         const my=b.y-110-Math.abs(Math.sin(time*4))*12;cx.fillStyle='#ffcf3f';cx.strokeStyle='#8a5a22';cx.lineWidth=4;cx.beginPath();cx.moveTo(b.x-16,my-20);cx.lineTo(b.x+16,my-20);cx.lineTo(b.x,my);cx.closePath();cx.fill();cx.stroke()}
       if(state==='home'){cx.save();cx.globalAlpha=.5+.4*Math.sin(time*6);hudText(cx,'⬇ HOME ⬇',700,880,40,'#ffcf3f');cx.restore()}
       const L=BAR.map(b=>({y:b.y,d:()=>drawBarrel(b)}));L.push({y:P.y,d:()=>drawRiderTop(cx,P,pk,P.v>260?'ride':state==='done'?'cheer':'sit',time)});L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
@@ -2039,25 +2040,27 @@ window.PonyAudio=(()=>{
   // ===== 4) Calf roping (catch-and-release, with a ribbon for every calf) =====
   function evRope(ev){
     const W=1600,H=1100,pk=rodeoHorse;preload(pk,save.rider,['rope','cheer','ride']);
-    const A=topArena(W,H,b=>{b.fillStyle='#8a5a3a';b.fillRect(60,430,90,200);b.fillStyle='#5a3a26';for(let y=440;y<630;y+=26)b.fillRect(64,y,82,8);b.fillStyle='#c88a55';b.fillRect(W-170,430,110,220);b.fillStyle='#fff9ef';rrect(b,W-160,450,90,40,8);b.fill();b.fillStyle='#7a3a30';b.font='900 16px system-ui,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('CALVES',W-115,470)}),st=A.st,cx=st.cx;
+    const A=topArena(W,H,b=>{b.fillStyle='#8a5a3a';b.fillRect(60,430,90,200);b.fillStyle='#5a3a26';for(let y=440;y<630;y+=26)b.fillRect(64,y,82,8);b.fillStyle='#c88a55';b.fillRect(W-170,430,110,220);b.fillStyle='#fff9ef';rrect(b,W-160,450,90,40,8);b.fill();b.fillStyle='#7a3a30';b.font='900 16px system-ui,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('CALVES',W-115,470);b.setLineDash([18,12]);b.strokeStyle='#fff';b.lineWidth=6;b.beginPath();b.moveTo(560,170);b.lineTo(560,H-50);b.stroke();b.setLineDash([]);[180,H-70].forEach(y=>{b.fillStyle='#5a3444';b.fillRect(554,y-30,12,46);b.fillStyle='#ff4f6a';b.beginPath();b.arc(560,y-32,9,0,7);b.fill()})}),st=A.st,cx=st.cx;
+    const LINE=560; // score line: calves get a head start and ropes only count past it
     const P={x:W/2+200,y:H/2+150,ang:Math.PI,v:0,face:-1,turn:0};A.focus=P;const inp=steerInput(st);
     const parts=[],pops=[];let calf=null,caught=0,throws=0,rope=null,cool=0,t=0,time=0,state='ready',raf,last=performance.now(),stopped=false,alive=true,cheer=.2,next=0;const TOTAL=3,done=[];
-    function spawnCalf(){calf={x:170,y:530,ang:0,v:0,state:'run',zig:rnd(0,6),bounce:0,tieT:0};PonyAudio.sfx('bleat');pops.push({x:220,y:440,txt:'Here comes a calf!',life:1.4,c:'#7a3a30'})}
+    function spawnCalf(){calf={x:170,y:530,ang:0,v:300,state:'run',zig:rnd(0,6),bounce:0,tieT:0,out:false,burst:1.1};PonyAudio.sfx('bleat');pops.push({x:220,y:440,txt:'Here comes a calf!',life:1.4,c:'#7a3a30'})}
     const btn=document.createElement('button');btn.className='rope-btn';btn.innerHTML='<span>🪢</span><b>Throw!</b>';gameArea.appendChild(btn);
-    const canThrow=()=>calf&&calf.state==='run'&&!rope&&cool<=0&&Math.hypot(calf.x-P.x,calf.y-P.y)<330;
-    function toss(){if(state!=='go')return;if(!canThrow()){if(calf&&calf.state==='run'&&!rope&&cool<=0){pops.push({x:P.x,y:P.y-150,txt:'Get closer!',life:.9,c:'#8a6474'});PonyAudio.sfx('wall',300)}return}
-      throws++;const lead=.4,tx=calf.x+Math.cos(calf.ang)*calf.v*lead,ty=calf.y+Math.sin(calf.ang)*calf.v*lead;rope={x0:P.x,y0:P.y-90,tx,ty,t:0};PonyAudio.sfx('whoosh')}
+    const canThrow=()=>calf&&calf.state==='run'&&calf.out&&!rope&&cool<=0&&Math.hypot(calf.x-P.x,calf.y-P.y)<380;
+    function toss(){if(state!=='go')return;if(!canThrow()){if(calf&&calf.state==='run'&&!rope&&cool<=0){pops.push({x:P.x,y:P.y-150,txt:calf.out?'Get closer!':'Wait for the line!',life:.9,c:'#8a6474'});PonyAudio.sfx('wall',300)}return}
+      throws++;const lead=.42,tx=calf.x+Math.cos(calf.ang)*calf.v*lead,ty=calf.y+Math.sin(calf.ang)*calf.v*lead;rope={x0:P.x,y0:P.y-90,tx,ty,t:0};PonyAudio.sfx('whoosh')}
     btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toss()});const kd=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();toss()}};window.addEventListener('keydown',kd);
-    hint('Chase the calf, then tap Throw when you’re close!',4000);countdown(()=>{state='go';spawnCalf()},()=>alive);
+    hint('Chase the calf past the white line, then tap Throw when you’re close!',4500);countdown(()=>{state='go';spawnCalf()},()=>alive);
     function update(dt){time+=dt;cheer=Math.max(.15,cheer-dt*.3);cool-=dt;
-      if(state==='go'||state==='done')steerPony(P,inp,dt,430,[110,W-110,210,H-70]);if(state==='go')t+=dt;
-      if(calf){if(calf.state==='run'){const dx=calf.x-P.x,dy=calf.y-P.y,d=Math.hypot(dx,dy)||1;let ax=dx/d,ay=dy/d;const m=200;if(calf.x<160+m)ax+=(160+m-calf.x)/m*1.8;if(calf.x>W-160-m)ax-=(calf.x-(W-160-m))/m*1.8;if(calf.y<230+m)ay+=(230+m-calf.y)/m*1.8;if(calf.y>H-90-m)ay-=(calf.y-(H-90-m))/m*1.8;
-          calf.zig+=dt*2.6;const px=-ay,py=ax;ax+=px*Math.sin(calf.zig)*.8;ay+=py*Math.sin(calf.zig)*.8;const want=Math.atan2(ay,ax);let da=((want-calf.ang+Math.PI*3)%(Math.PI*2))-Math.PI;calf.ang+=Math.max(-4*dt,Math.min(4*dt,da));
-          const sp=d<420?320:200;calf.v+=(sp-calf.v)*Math.min(1,dt*3);calf.x=Math.max(120,Math.min(W-120,calf.x+Math.cos(calf.ang)*calf.v*dt));calf.y=Math.max(215,Math.min(H-75,calf.y+Math.sin(calf.ang)*calf.v*dt));calf.bounce+=dt*14}
+      if(state==='go'||state==='done')steerPony(P,inp,dt,430,[LINE+40,W-110,210,H-70]);if(state==='go')t+=dt;
+      if(calf){if(calf.state==='run'&&calf.burst>0){calf.burst-=dt;calf.x+=calf.v*dt;calf.bounce+=dt*14;if(calf.x>LINE+60)calf.out=true;if(calf.burst<=0&&!calf.out)calf.burst=.2}
+        else if(calf.state==='run'){calf.out=true;const dx=calf.x-P.x,dy=calf.y-P.y,d=Math.hypot(dx,dy)||1;let ax=dx/d,ay=dy/d;const m=200;if(calf.x<LINE+60+m)ax+=(LINE+60+m-calf.x)/m*1.8;if(calf.x>W-160-m)ax-=(calf.x-(W-160-m))/m*1.8;if(calf.y<230+m)ay+=(230+m-calf.y)/m*1.8;if(calf.y>H-90-m)ay-=(calf.y-(H-90-m))/m*1.8;
+          calf.zig+=dt*1.8;const px=-ay,py=ax;ax+=px*Math.sin(calf.zig)*.5;ay+=py*Math.sin(calf.zig)*.5;const want=Math.atan2(ay,ax);let da=((want-calf.ang+Math.PI*3)%(Math.PI*2))-Math.PI;calf.ang+=Math.max(-3*dt,Math.min(3*dt,da));
+          const sp=d<420?255:185;calf.v+=(sp-calf.v)*Math.min(1,dt*3);calf.x=Math.max(LINE+40,Math.min(W-120,calf.x+Math.cos(calf.ang)*calf.v*dt));calf.y=Math.max(215,Math.min(H-75,calf.y+Math.sin(calf.ang)*calf.v*dt));calf.bounce+=dt*14}
         else if(calf.state==='caught'){calf.tieT-=dt;calf.v=0;if(calf.tieT<=0){calf.state='leave';calf.ang=Math.atan2(540-calf.y,W-115-calf.x)}}
         else if(calf.state==='leave'){calf.x+=Math.cos(calf.ang)*140*dt;calf.y+=Math.sin(calf.ang)*140*dt;calf.bounce+=dt*8;if(Math.hypot(calf.x-(W-115),calf.y-540)<30){done.push(calf);calf=null;if(caught<TOTAL)next=1.2}}}
       if(!calf&&state==='go'&&caught<TOTAL){next-=dt;if(next<=0)spawnCalf()}
-      if(rope){rope.t+=dt/.42;if(rope.t>=1){const hit=calf&&calf.state==='run'&&Math.hypot(calf.x-rope.tx,calf.y-rope.ty)<76;if(hit){calf.state='caught';calf.tieT=1.4;caught++;cheer=1;PonyAudio.sfx('cheer');burst(parts,calf.x,calf.y-40,24,RAINBOW);pops.push({x:calf.x,y:calf.y-90,txt:caught<TOTAL?'Got it! '+caught+'/'+TOTAL:'All calves!',life:1.4,c:'#3f9c4f',size:34});rope.hold=1.2;rope.x1=calf.x;rope.y1=calf.y;
+      if(rope){rope.t+=dt/.42;if(rope.hold===undefined&&calf&&calf.state==='run'){const f=Math.min(1,dt*5);rope.tx+=(calf.x-rope.tx)*f;rope.ty+=(calf.y-rope.ty)*f}if(rope.t>=1){const hit=calf&&calf.state==='run'&&Math.hypot(calf.x-rope.tx,calf.y-rope.ty)<92;if(hit){calf.state='caught';calf.tieT=1.4;caught++;cheer=1;PonyAudio.sfx('cheer');burst(parts,calf.x,calf.y-40,24,RAINBOW);pops.push({x:calf.x,y:calf.y-90,txt:caught<TOTAL?'Got it! '+caught+'/'+TOTAL:'All calves!',life:1.4,c:'#3f9c4f',size:34});rope.hold=1.2;rope.x1=calf.x;rope.y1=calf.y;
             if(caught===TOTAL){state='done';const ribbon=t<=30?'gold':t<=45?'silver':'bronze';const stars={gold:15,silver:10,bronze:6}[ribbon];setTimeout(()=>{if(alive)rodeoFinish(ev,+t.toFixed(1),ribbon,stars,'Calf Roping',`All ${TOTAL} calves in <b>${t.toFixed(1)} seconds</b> with ${throws} throws`)},1800)}}
           else{pops.push({x:rope.tx,y:rope.ty-60,txt:'Missed!',life:.9,c:'#8a6474'});cool=.8;rope=null}}
         if(rope&&rope.hold!==undefined){rope.hold-=dt;if(rope.hold<=0)rope=null}}
@@ -2065,7 +2068,7 @@ window.PonyAudio=(()=>{
     function drawCalf(c){const b=Math.abs(Math.sin(c.bounce))*5;wShadow(cx,c.x,c.y+2,30,9);cx.save();cx.translate(c.x,c.y-b);const flip=Math.cos(c.ang)<0;drawCritter(cx,'🐄',0,6,64,flip,time,{moving:c.state!=='caught'});if(c.state!=='run')wEmoji(cx,'🎀',flip?-14:14,-48,26);cx.restore()}
     function draw(dt){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#8fcf6e';cx.fillRect(0,0,st.cv.width,st.cv.height);st.begin();if(A.bg)cx.drawImage(A.bg,0,0,W,H);
       done.forEach((c,i)=>{drawCritter(cx,'🐄',W-150+(i%2)*44,540+i*34,42,true,time,{});wEmoji(cx,'🎀',W-160+(i%2)*44,505+i*34,18)});
-      if(calf&&calf.state==='run'&&!rope){const d=Math.hypot(calf.x-P.x,calf.y-P.y),ok=d<330;cx.save();cx.strokeStyle=ok?'rgba(111,209,122,.9)':'rgba(255,255,255,.6)';cx.lineWidth=4;cx.setLineDash([10,8]);cx.lineDashOffset=-time*30;cx.beginPath();cx.arc(calf.x,calf.y-10,56+Math.sin(time*6)*4,0,7);cx.stroke();cx.restore()}
+      if(calf&&calf.state==='run'&&calf.out&&!rope){const d=Math.hypot(calf.x-P.x,calf.y-P.y),ok=d<380;cx.save();cx.strokeStyle=ok?'rgba(111,209,122,.9)':'rgba(255,255,255,.6)';cx.lineWidth=4;cx.setLineDash([10,8]);cx.lineDashOffset=-time*30;cx.beginPath();cx.arc(calf.x,calf.y-10,56+Math.sin(time*6)*4,0,7);cx.stroke();cx.restore()}
       const Lst=[{y:P.y,d:()=>{drawRiderTop(cx,P,pk,state==='done'?'cheer':'rope',time);if(!rope&&state==='go'){const hx=P.x+P.face*14,hy=P.y-178,a=time*9;cx.strokeStyle='#c99a5a';cx.lineWidth=4;cx.beginPath();cx.ellipse(hx+Math.cos(a)*6,hy,30,10,Math.sin(a)*.2,0,7);cx.stroke()}}}];if(calf)Lst.push({y:calf.y,d:()=>drawCalf(calf)});Lst.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
       if(rope){const k=Math.min(1,rope.t),x=rope.x0+(rope.tx-rope.x0)*k,y=rope.y0+(rope.ty-rope.y0)*k-Math.sin(k*Math.PI)*90,ex=rope.hold!==undefined&&calf?calf.x:x,ey=rope.hold!==undefined&&calf?calf.y-20:y;cx.strokeStyle='#c99a5a';cx.lineWidth=4;cx.beginPath();cx.moveTo(P.x+P.face*14,P.y-150);cx.quadraticCurveTo((P.x+ex)/2,Math.min(P.y,ey)-60,ex,ey);cx.stroke();if(rope.hold===undefined){cx.beginPath();cx.ellipse(x,y,40*k+8,16*k+4,0,0,7);cx.stroke()}}
       drawParticles(cx,parts,dt);drawPops(cx,pops,dt);
