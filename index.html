@@ -1043,6 +1043,8 @@ window.PonyAudio=(()=>{
     else if(g.kind==='cap')o=`<path d="M-26-6Q-26-34 2-34Q26-32 26-8Z" fill="${g.c}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/><path d="M18-10Q34-10 44-4L40 0Q30-4 18-4Z" fill="${darker(g.c)}" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="2" cy="-34" r="3" fill="${darker(g.c)}"/>`;
     else{const dk=darker(g.c,.62);o=`<path d="M-21-22Q-24-52-8-55Q0-49 8-55Q24-52 21-22Z" fill="${g.c}" stroke="${dk}" stroke-width="3" stroke-linejoin="round"/><path d="M-6-50Q0-44 6-50" fill="none" stroke="${dk}" stroke-width="2"/><path d="M-21-28Q0-22 21-28L21-22Q0-16-21-22Z" fill="${g.band}" stroke="${dk}" stroke-width="2"/><path d="M-50-18Q-46-8 0-10Q46-8 52-20Q54-28 44-24Q0-12-42-24Q-54-28-50-18Z" fill="${g.c}" stroke="${dk}" stroke-width="3" stroke-linejoin="round"/>${g.gems?`<circle cx="-10" cy="-25" r="2.6" fill="#ff6fae"/><circle cx="0" cy="-24" r="2.6" fill="#6ab8ff"/><circle cx="10" cy="-25" r="2.6" fill="#6fe08a"/>`:''}`}
     return `<g transform="scale(${F(k)})">${o}</g>`}
+  function hatCut(L,helmet,back){const g=helmet?{kind:'helmet'}:RGEAR.hat[L.hat];if(!g||g.kind==='tiara')return null;if(back&&L.hair!=='bun')return g.kind==='helmet'||g.kind==='cap'?-18:-20;return g.kind==='helmet'?0:g.kind==='cap'?-6:-14}
+  function hatClip(o,L,r,helmet,back){const c=hatCut(L,helmet,back);if(c===null||!o)return o;const y=Math.round(c*r/27),id='hc'+(y+100);return `<g clip-path="url(#${id})"><defs><clipPath id="${id}"><rect x="-120" y="${y}" width="240" height="320"/></clipPath></defs>${o}</g>`}
   function hairBack(L,r){const c=HAIRC[L.hairC]||HAIRC[0],dk=darker(c),k=r/27;let o='';switch(L.hair){
     case 'ponytail':o=`<path d="M-22-16C-54-18-62 12-52 44C-46 26-40 12-24 2Z" fill="${c}" stroke="${dk}" stroke-width="2.5"/><path d="M-40-6C-46 8-46 22-48 34" fill="none" stroke="${dk}" stroke-width="1.6" opacity=".6"/><circle cx="-24" cy="-10" r="4.5" fill="#ff6fae" stroke="${OUT}" stroke-width="1.5"/>`;break;
     case 'braids':o=[14,24,34,44,54].map(y=>`<ellipse cx="${F(-20-y*.08)}" cy="${y}" rx="7.5" ry="6" fill="${c}" stroke="${dk}" stroke-width="2"/>`).join('')+`<circle cx="-25" cy="62" r="4" fill="#6ab8ff" stroke="${OUT}" stroke-width="1.5"/>`;break;
@@ -1059,7 +1061,7 @@ window.PonyAudio=(()=>{
     return `<g transform="scale(${F(k)})">${o}</g>`}
   function headSVG(L,B,r,skin,opts){const fem=B.fem,man=!B.kid&&!fem,fc=RGEAR.face[L.face]?L.face:'',k=r/27,brow=darker(HAIRC[L.hairC]||HAIRC[0],.8);
     const faceShape=man?`<path d="M-24-6C-26-24-6-30 6-28C22-26 28-12 27 4C26 16 20 24 8 26C-4 27-18 24-23 12Z" fill="${skin}" stroke="${OUT}" stroke-width="3"/>`:`<ellipse rx="${B.kid?27:25}" ry="${B.kid?26:27}" fill="${skin}" stroke="${OUT}" stroke-width="3"/>`;
-    let o=hairBack(L,r)+`<g transform="scale(${F(k)})">`+faceShape+`<ellipse cx="-7" cy="3" rx="5.5" ry="7" fill="${skin}" stroke="${OUT}" stroke-width="2"/><path d="M-8 0Q-5 3-8 6" fill="none" stroke="${darker(skin,.8)}" stroke-width="1.5"/>`;
+    let o=hatClip(hairBack(L,r),L,r,opts&&opts.helmet,true)+`<g transform="scale(${F(k)})">`+faceShape+`<ellipse cx="-7" cy="3" rx="5.5" ry="7" fill="${skin}" stroke="${OUT}" stroke-width="2"/><path d="M-8 0Q-5 3-8 6" fill="none" stroke="${darker(skin,.8)}" stroke-width="1.5"/>`;
     const eye=(x,y,s)=>`<ellipse cx="${x}" cy="${y}" rx="${F(3.3*s)}" ry="${F(4.6*s)}" fill="#3a2620"/><ellipse cx="${x}" cy="${F(y+1.6*s)}" rx="${F(2.2*s)}" ry="${F(2.2*s)}" fill="#6a4a3a"/><circle cx="${F(x+1*s)}" cy="${F(y-1.8*s)}" r="${F(1.3*s)}" fill="#fff"/><circle cx="${F(x-1*s)}" cy="${F(y+2.2*s)}" r="${F(.6*s)}" fill="#fff"/>`;
     o+=eye(9,-1,man?.85:B.kid?1.12:1)+eye(20,-2,man?.66:B.kid?.86:.76);
     if(fem)o+=`<path d="M11-6L14-9M12-4L15.5-6M22-6L24.5-8.5" stroke="${OUT}" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -1071,7 +1073,7 @@ window.PonyAudio=(()=>{
     const hc=HAIRC[L.hairC]||HAIRC[0];
     if(fc==='mustache')o+=`<path d="M13 11Q18 7 23 10Q27 8 30 12Q24 14 20 12Q16 15 13 11Z" fill="${hc}" stroke="${darker(hc)}" stroke-width="1.5"/>`;
     if(fc==='beard')o+=`<path d="M-4 8C-2 20 6 30 16 30C24 30 30 22 29 10Q26 16 20 15Q16 18 12 15Q6 14 4 8Z" fill="${hc}" stroke="${darker(hc)}" stroke-width="2"/><path d="M14 12Q19 9 24 12" fill="none" stroke="${darker(hc,.6)}" stroke-width="1.5"/>`;
-    o+=`</g>`+hairFront(L,r);
+    o+=`</g>`+hatClip(hairFront(L,r),L,r,opts&&opts.helmet);
     if(L.extra==='bandana'||L.extra==='bluebandana'){const ex=RGEAR.extra[L.extra];o+=`<g transform="scale(${F(k)})"><path d="M-8 22Q8 30 22 20L12 38Z" fill="${ex.c}" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="27" r="1.4" fill="#fff"/><circle cx="14" cy="31" r="1.3" fill="#fff"/></g>`}
     return o+hatSVG(opts.helmet?{kind:'helmet',c:'#2f2b45'}:RGEAR.hat[L.hat],r,false)}
   function riderSVG(L,poseName,opts={}){
@@ -1081,7 +1083,7 @@ window.PonyAudio=(()=>{
     const at=(t,s)=>[hip[0]+u[0]*T*t+n[0]*s,hip[1]+u[1]*T*t+n[1]*s];
     const shd=darker(sh.c,.8),pd=darker(pa.c,.8),sk2=darker(skin,.9);let s='';
     if(ex&&ex.kind==='cape'){const a=at(1,-4),b=at(.05,-30),c=P2(b,-40,26);s+=`<path d="M${F(a[0])} ${F(a[1])}Q${F(at(.6,-38)[0])} ${F(at(.6,-38)[1])} ${F(c[0])} ${F(c[1])}L${F(at(.15,-6)[0])} ${F(at(.15,-6)[1])}Z" fill="${ex.c}" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>`}
-    const hb=hairBack(L,B.r);if(hb)s+=`<g transform="translate(${F(head[0])} ${F(head[1])}) rotate(${F(ha)})">${hb}</g>`;
+    const hb=hatClip(hairBack(L,B.r),L,B.r,opts.helmet,true);if(hb)s+=`<g transform="translate(${F(head[0])} ${F(head[1])}) rotate(${F(ha)})">${hb}</g>`;
     if(P.fa){const A=limb(sho,P.fa,B.arm,[shd,shd],[B.aw,B.aw-1]);s+=A.svg+hand(A.b,A.ang2,sk2)}
     if(P.fl){const Lg=limb(hip,P.fl,B.leg,[pd,pd],[B.lw,B.lw-1]);s+=Lg.svg+bootSVG(Lg.b,Lg.ang2,darker(bo.c,.85),bo,B.lw)}
     // torso with rounded shoulders and a collar
